@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Krzysztof Kocot
 
 import type { LocalizationOptions } from "../Localization";
-import { AbstractEmbedder } from "./AbstractEmbedder";
+import { AbstractEmbedder, generateEmbedToken } from "./AbstractEmbedder";
 import { SpotifyEmbedder } from "./SpotifyEmbedder";
 import { ThreeSpeakEmbedder } from "./ThreeSpeakEmbedder";
 import { TwitchEmbedder } from "./TwitchEmbedder";
@@ -14,6 +14,7 @@ export class AssetEmbedder {
   private readonly options: AssetEmbedderOptions;
   private readonly localization: LocalizationOptions;
   private readonly embedders: AbstractEmbedder[];
+  private embedToken: string | undefined = undefined;
 
   public constructor(
     options: AssetEmbedderOptions,
@@ -59,6 +60,14 @@ export class AssetEmbedder {
   }
 
   /**
+   * Starts a new render: rotates the marker token. Rotation, marker insertion and
+   * insertAssets() must run in one synchronous render pass (instance state is shared).
+   */
+  public startDocument(): void {
+    this.embedToken = generateEmbedToken();
+  }
+
+  /**
    * Processes the input string and embeds media assets like videos, music, etc.
    * Uses the configured width and height from the embedder options.
    *
@@ -70,7 +79,11 @@ export class AssetEmbedder {
       width: this.options.width,
       height: this.options.height,
     };
-    return this.insertMarkedEmbedsToRenderedOutput(input, size);
+    try {
+      return this.insertMarkedEmbedsToRenderedOutput(input, size);
+    } finally {
+      this.embedToken = undefined;
+    }
   }
 
   /**
@@ -87,7 +100,12 @@ export class AssetEmbedder {
     input: string,
     size: { width: number; height: number },
   ): string {
-    return AbstractEmbedder.insertAllEmbeds(this.embedders, input, size);
+    return AbstractEmbedder.insertAllEmbeds(
+      this.embedders,
+      input,
+      size,
+      this.embedToken,
+    );
   }
 
   public processTextNodeAndInsertEmbeds(node: Text): {
@@ -99,13 +117,16 @@ export class AssetEmbedder {
       images: [],
     };
 
+    const token = this.embedToken;
     for (const embedder of this.embedders) {
       const metadata = embedder.getEmbedMetadata(node);
       if (metadata) {
-        node.data = node.data.replace(
-          metadata.url,
-          AbstractEmbedder.getEmbedMarker(metadata.id, embedder.type),
-        );
+        if (token) {
+          node.data = node.data.replace(
+            metadata.url,
+            AbstractEmbedder.getEmbedMarker(metadata.id, embedder.type, token),
+          );
+        }
         if (metadata.image) out.images.push(metadata.image);
         if (metadata.link) out.links.push(metadata.link);
       }

@@ -15,18 +15,73 @@
  * DO NOT modify this regex without security review.
  * See: Issue #802, MR #815, MR #816 for security testing context.
  */
-const SAFE_EMBED_ID_PATTERN = /^([\w/?=.-]+) ([^ ]*) ~~~/;
+const SAFE_EMBED_ID_PATTERN = /^([\w/?=.-]+) ([a-z0-9]+) ~~~/;
 
-function random_nonce(): string {
-  const bytes = new Uint8Array(16);
-  globalThis.crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+const EMBED_TOKEN_BYTES = 16;
+const EMBED_TOKEN_PATTERN = /^[0-9a-f]{32}$/;
+
+type MarkupContext = "text" | "tag" | "double-quote" | "single-quote";
+
+/**
+ * Per-render random token for embed markers (port of @hiveio/content-renderer 2.3.2).
+ * Returns undefined without a CSPRNG, so the render creates no embeds (fail-closed).
+ */
+export function generateEmbedToken(): string | undefined {
+  const cryptoApi = (globalThis as { crypto?: Partial<Crypto> }).crypto;
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== "function") {
+    return undefined;
+  }
+  try {
+    const bytes = new Uint8Array(EMBED_TOKEN_BYTES);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+      "",
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+function isValidToken(token: string | undefined): token is string {
+  return typeof token === "string" && EMBED_TOKEN_PATTERN.test(token);
+}
+
+function markerPrefix(token: string): string {
+  return `~~~ embed-${token}:`;
+}
+
+// Quote-aware, so a ">" inside an attribute value does not end the tag.
+function scanMarkupContext(
+  fragment: string,
+  context: MarkupContext,
+): MarkupContext {
+  let current = context;
+  for (const char of fragment) {
+    if (current === "text") {
+      if (char === "<") current = "tag";
+    } else if (current === "tag") {
+      if (char === ">") current = "text";
+      else if (char === '"') current = "double-quote";
+      else if (char === "'") current = "single-quote";
+    } else if (current === "double-quote") {
+      if (char === '"') current = "tag";
+    } else if (char === "'") {
+      current = "tag";
+    }
+  }
+  return current;
+}
+
+function endsInsideTag(context: MarkupContext): boolean {
+  return context !== "text";
+}
+
+function stripOrphanedToken(output: string, token: string): string {
+  return output.replace(
+    new RegExp(`(?:~~~ )?embed-${token}:?|${token}`, "g"),
     "",
   );
 }
-
-// Unguessable per-render prefix: a literal "~~~ embed:" typed by the author must stay plain text.
-let embedMarkerPrefix = `~~~ embed-${random_nonce()}:`;
 
 export abstract class AbstractEmbedder {
   public abstract type: string;
@@ -61,59 +116,54 @@ export abstract class AbstractEmbedder {
    *
    * @param id - The unique identifier for the embed
    * @param type - The type of embed (e.g., 'youtube', 'vimeo', etc.)
-   * @returns A formatted string in the format "~~~ embed-${nonce}:${id} ${type} ~~~"
+   * @param token - Per-render token from generateEmbedToken()
+   * @returns A formatted string in the format "~~~ embed-${token}:${id} ${type} ~~~"
    */
-  public static getEmbedMarker(id: string, type: string) {
-    return `${embedMarkerPrefix}${id} ${type} ~~~`;
-  }
-
-  /** Prefix of embed markers for the current render; markers never reach the output. */
-  public static getEmbedMarkerPrefix(): string {
-    return embedMarkerPrefix;
-  }
-
-  /** Generates a fresh marker nonce; call once at the start of every render. */
-  public static rotateEmbedMarkerNonce(): void {
-    embedMarkerPrefix = `~~~ embed-${random_nonce()}:`;
+  public static getEmbedMarker(id: string, type: string, token: string) {
+    return `${markerPrefix(token)}${id} ${type} ~~~`;
   }
 
   /**
    * Process and insert all embeds found in the input text using the provided embedders.
-   * Looks for embed markers in the format "~~~ embed-${nonce}:${id} ${type} ~~~" and replaces them
-   * with the processed embed content.
+   * Only markers carrying the token, outside of a tag and with a registered type are replaced;
+   * every other occurrence of the token is stripped, so the output never contains it.
    *
    * @param embedders - Array of embedder instances that can process different types of embeds
    * @param input - The input text containing embed markers
    * @param size - Object containing width and height dimensions for the embed
+   * @param token - Per-render marker token; an invalid or missing token returns the input unchanged
    * @returns The text with all embed markers replaced with their processed content
    */
   public static insertAllEmbeds(
     embedders: AbstractEmbedder[],
     input: string,
     size: { width: number; height: number },
+    token: string | undefined,
   ): string {
-    const sections = [];
+    if (!isValidToken(token)) return input;
 
-    for (let section of input.split(embedMarkerPrefix)) {
-      const match = section.match(SAFE_EMBED_ID_PATTERN);
+    const [head = "", ...rest] = input.split(markerPrefix(token));
+    const sections: string[] = [head];
+    let context = scanMarkupContext(head, "text");
 
-      if (match && match.length >= 3) {
-        const id = match[1];
-        const type = match[2];
-        for (const embedder of embedders) {
-          if (embedder.type == type) {
-            sections.push(embedder.processEmbed(id, size));
-            break;
-          }
-        }
-        section = section.substring(`${id} ${type} ~~~`.length);
-        if (section === "") {
-          continue;
-        }
+    for (const part of rest) {
+      const markerInsideTag = endsInsideTag(context);
+      context = scanMarkupContext(part, context);
+
+      const match = markerInsideTag ? null : part.match(SAFE_EMBED_ID_PATTERN);
+      const embedder = match
+        ? embedders.find((candidate) => candidate.type === match[2])
+        : undefined;
+      if (!match || !embedder) {
+        sections.push(part);
+        continue;
       }
-      sections.push(section);
+
+      sections.push(embedder.processEmbed(match[1], size));
+      sections.push(part.substring(match[0].length));
     }
-    return sections.join("");
+
+    return stripOrphanedToken(sections.join(""), token);
   }
 }
 

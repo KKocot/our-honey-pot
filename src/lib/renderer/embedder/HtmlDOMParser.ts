@@ -8,7 +8,6 @@
 import * as xmldom from "@xmldom/xmldom";
 import { LinkSanitizer } from "../security/LinkSanitizer";
 import { Localization, type LocalizationOptions } from "../Localization";
-import { AbstractEmbedder } from "./AbstractEmbedder";
 import { AssetEmbedder, type AssetEmbedderOptions } from "./AssetEmbedder";
 import { YoutubeEmbedder } from "./YoutubeEmbedder";
 import { AccountNameValidator } from "../security/AccountNameValidator";
@@ -99,7 +98,7 @@ export class HtmlDOMParser {
       links: new Set(),
       communities: new Set(),
     };
-    AbstractEmbedder.rotateEmbedMarkerNonce();
+    this.embedder.startDocument();
 
     try {
       const doc: Document = this.domParser.parseFromString(
@@ -755,7 +754,9 @@ function preprocessHtml(child: string) {
     if (typeof child === "string") {
       const gist = extractMetadataFromEmbedCode(child);
       if (gist) {
-        const marker = `${AbstractEmbedder.getEmbedMarkerPrefix()}${gist.id} gist metadata:${Buffer.from(gist.fullId).toString("base64")} ~~~`;
+        // No embed token on purpose: gist.id is author-controlled and gist has no embedder,
+        // so this placeholder must never expand; the text equals the previous rendered output.
+        const marker = `${gist.id} gist metadata:${Buffer.from(gist.fullId).toString("base64")} ~~~`;
         child = child.replace(regex.htmlReplacement, () => marker);
       }
       child = preprocessDetails(child);
