@@ -763,7 +763,7 @@ function preprocessHtml(child: string) {
       child = preprocessCenter(child);
     }
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 
   return child;
