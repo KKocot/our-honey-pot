@@ -5,6 +5,7 @@ import { createEffect, createSignal, onCleanup, Show, type JSX, type ParentProps
 import { DragDropProvider, DragOverlay, KeyboardSensor, PointerSensor, useDragOperation } from '@dnd-kit/solid'
 import { isSortable } from '@dnd-kit/solid/sortable'
 import { prefers_reduced_motion } from '../../../../shared/utils/animations'
+import { get_csp_nonce } from '../../../../lib/csp_nonce'
 import {
   Accessibility,
   AutoScroller,
@@ -12,6 +13,7 @@ import {
   Feedback,
   PointerActivationConstraints,
   PreventSelection,
+  StyleInjector,
   type DragDropManager,
   type DragEndEvent,
   type DragStartEvent,
@@ -135,6 +137,8 @@ export function DndRoot(props: DndRootProps) {
     Cursor,
     Feedback,
     PreventSelection,
+    // Feedback/Cursor inject <style> through the core StyleInjector; this entry overrides its default options.
+    StyleInjector.configure({ nonce: get_csp_nonce() }),
   ]
 
   const handle_drag_start = (event: DragStartEvent) => {

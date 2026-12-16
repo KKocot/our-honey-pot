@@ -4,6 +4,7 @@
 import { defineMiddleware } from "astro:middleware";
 import islandScript from "astro/runtime/server/astro-island.prebuilt.js";
 import islandScriptDev from "astro/runtime/server/astro-island.prebuilt-dev.js";
+import { ISLAND_STYLES } from "astro/runtime/server/astro-island-styles.js";
 import idleDirective from "astro/runtime/client/idle.prebuilt.js";
 import loadDirective from "astro/runtime/client/load.prebuilt.js";
 import mediaDirective from "astro/runtime/client/media.prebuilt.js";
@@ -73,6 +74,23 @@ function add_nonce_to_trusted_scripts(html: string, nonce: string): string {
   );
 }
 
+const STYLE_ELEMENT = /<style\b([^>]*)>([\s\S]*?)<\/style>/gi;
+const HEAD_END = /<\/head\s*>/i;
+
+// Astro puts component stylesheets in <head> and the island display:contents rule before the first island; any other <style> stays blocked
+function add_nonce_to_trusted_styles(html: string, nonce: string): string {
+  const head_end = html.search(HEAD_END);
+  return html.replace(
+    STYLE_ELEMENT,
+    (element, attrs: string, body: string, offset: number) => {
+      if (/\bnonce=/i.test(attrs)) return element;
+      const in_head = head_end !== -1 && offset < head_end;
+      if (!in_head && body !== ISLAND_STYLES) return element;
+      return `<style nonce="${nonce}"${attrs}>${body}</style>`;
+    },
+  );
+}
+
 function origin_of(url: string): string | null {
   try {
     return new URL(url).origin;
@@ -92,11 +110,16 @@ function build_page_csp(nonce: string): string {
   const signer_origin = origin_of(get_hive_signer_url());
   if (signer_origin?.startsWith("http:")) connect_src.push(signer_origin);
   if (import.meta.env.DEV) connect_src.push("ws:", "wss:");
+  // Dev only: the Astro dev toolbar and Vite error overlay inject <style> into shadow roots without a nonce
+  const style_src = import.meta.env.DEV
+    ? "style-src 'self' 'unsafe-inline'"
+    : `style-src 'self' 'nonce-${nonce}'`;
 
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`,
-    "style-src 'self' 'unsafe-inline'",
+    style_src,
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
     "font-src 'self' data:",
     `connect-src ${connect_src.join(" ")}`,
@@ -127,7 +150,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   }
 
-  const html = add_nonce_to_trusted_scripts(await response.text(), nonce);
+  const html = add_nonce_to_trusted_styles(
+    add_nonce_to_trusted_scripts(await response.text(), nonce),
+    nonce,
+  );
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.set("Content-Security-Policy", build_page_csp(nonce));

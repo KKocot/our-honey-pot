@@ -14,6 +14,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { closeBrackets } from "@codemirror/autocomplete";
 import { oneDark } from "@codemirror/theme-one-dark";
+import { get_csp_nonce } from "../../lib/csp_nonce";
 import type { EditorActionContext, ToolbarAction } from "./editor_actions";
 import {
   bold_action,
@@ -168,6 +169,11 @@ export function create_codemirror(
 
     if (options.placeholder) {
       extensions.push(cm_placeholder(options.placeholder));
+    }
+
+    const nonce = get_csp_nonce();
+    if (nonce) {
+      extensions.push(EditorView.cspNonce.of(nonce));
     }
 
     const state = EditorState.create({

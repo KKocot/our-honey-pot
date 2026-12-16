@@ -14,6 +14,7 @@ import {
   SecurityError,
 } from "./renderer/security/SecurityChecker";
 import { PreliminarySanitizer } from "./renderer/sanitization/PreliminarySanitizer";
+import { escape_html } from "../shared/formatters/html";
 
 const IMAGE_EXTENSION_PATTERN =
   /\.(?:jpe?g|png|gif|webp|svg|ico|tiff?)(?:\?[^"]*)?$/i;
@@ -182,9 +183,7 @@ function exceeds_tag_depth(html: string): boolean {
   return false;
 }
 
-const purify = DOMPurify();
-
-purify.addHook("afterSanitizeAttributes", (node) => {
+function apply_node_rules(node: Element): void {
   if (node.tagName === "A") {
     const href = node.getAttribute("href") || "";
 
@@ -237,7 +236,13 @@ purify.addHook("afterSanitizeAttributes", (node) => {
       }
     }
   }
-});
+}
+
+// Without a DOM (SSR on Node) DOMPurify is unsupported and sanitize() returns its input unchanged
+const purify = DOMPurify();
+if (purify.isSupported) {
+  purify.addHook("afterSanitizeAttributes", apply_node_rules);
+}
 
 /**
  * Convert <a> tags that are bare image URLs into <img> tags.
@@ -263,6 +268,8 @@ export function render_comment_body(body: string): string {
   if (body.length > MAX_BODY_LENGTH) {
     return "<p>(content hidden: comment too long)</p>";
   }
+
+  if (!purify.isSupported) return escape_html(body);
 
   const sanitized_input = PreliminarySanitizer.preliminarySanitize(body);
   const raw_html = md.render(sanitized_input);

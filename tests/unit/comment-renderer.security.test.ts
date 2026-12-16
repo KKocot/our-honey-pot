@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { render_comment_body } from "../../src/lib/comment_renderer";
 import {
   expect_no_script_vectors,
@@ -118,6 +118,55 @@ describe("render_comment_body — image proxy", () => {
     const html = render('<img src="https://images.hive.blog/u/alice/avatar">');
     expect(parse_fragment(html).querySelector("img")?.getAttribute("src")).toBe(
       "https://images.hive.blog/u/alice/avatar",
+    );
+  });
+});
+
+// The file runs under jsdom for the suites above; hiding `window` and re-importing
+// reproduces the Node SSR case where DOMPurify reports isSupported=false.
+describe("render_comment_body — SSR in node environment without DOM", () => {
+  let render_without_dom: (body: string) => string;
+
+  beforeAll(async () => {
+    vi.stubGlobal("window", undefined);
+    vi.resetModules();
+    ({ render_comment_body: render_without_dom } =
+      await import("../../src/lib/comment_renderer"));
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it.each([
+    [
+      "script tag",
+      "<script>alert(1)</script>",
+      "&lt;script&gt;alert(1)&lt;/script&gt;",
+    ],
+    [
+      "img onerror",
+      '<img src="x" onerror="alert(1)">',
+      "&lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt;",
+    ],
+    [
+      "img onerror unquoted",
+      "<img src=x onerror=alert(1)>",
+      "&lt;img src=x onerror=alert(1)&gt;",
+    ],
+  ])(
+    "%s is returned escaped, never as raw HTML",
+    (_name, payload, expected) => {
+      const html = render_without_dom(payload);
+      expect(html).toBe(expected);
+      expect(html).not.toMatch(/[<>]/);
+    },
+  );
+
+  it("escapes markup that markdown would otherwise turn into tags", () => {
+    expect(render_without_dom("**bold** <b>x</b>")).toBe(
+      "**bold** &lt;b&gt;x&lt;/b&gt;",
     );
   });
 });
