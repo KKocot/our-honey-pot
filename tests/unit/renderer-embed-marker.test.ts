@@ -183,20 +183,38 @@ describe("embed marker: author-controlled content", () => {
     ["img src", `<img src="${YT_URL}">`],
     ["markdown image alt", `![${YT_URL}](https://images.hive.blog/x.png)`],
     ["markdown link title", `[x](https://example.com/ "${YT_URL}")`],
-  ])("YouTube URL in %s produces no iframe and no videoWrapper", (_case, body) => {
-    const html = renderPostBody(body);
-    expect(iframes(html)).toEqual([]);
-    expect(video_wrappers(html)).toBe(0);
-    expect(html).not.toContain(MARKER_PREFIX);
-  });
+  ])(
+    "YouTube URL in %s produces no iframe and no videoWrapper",
+    (_case, body) => {
+      const html = renderPostBody(body);
+      expect(iframes(html)).toEqual([]);
+      expect(video_wrappers(html)).toBe(0);
+      expect(html).not.toContain(MARKER_PREFIX);
+    },
+  );
 
   it.each([
     ["legacy marker", `~~~ embed:${YT_ID} youtube ~~~`],
-    ["nonce-style marker, wrong token", `~~~ embed-${"0".repeat(32)}:${YT_ID} youtube ~~~`],
-    ["marker in img alt", `<img src="https://images.hive.blog/x.png" alt="~~~ embed:${YT_ID} youtube ~~~">`],
-    ["marker in link title", `<a href="https://example.com/" title="~~~ embed:${YT_ID} youtube ~~~">x</a>`],
-    ["marker inside <details>", `<details><summary>s</summary>~~~ embed:${YT_ID} youtube ~~~</details>`],
-    ["gist id carrying a marker", `<script src="https://gist.github.com/u/${YT_ID} youtube ~~~ x.js"></script>`],
+    [
+      "nonce-style marker, wrong token",
+      `~~~ embed-${"0".repeat(32)}:${YT_ID} youtube ~~~`,
+    ],
+    [
+      "marker in img alt",
+      `<img src="https://images.hive.blog/x.png" alt="~~~ embed:${YT_ID} youtube ~~~">`,
+    ],
+    [
+      "marker in link title",
+      `<a href="https://example.com/" title="~~~ embed:${YT_ID} youtube ~~~">x</a>`,
+    ],
+    [
+      "marker inside <details>",
+      `<details><summary>s</summary>~~~ embed:${YT_ID} youtube ~~~</details>`,
+    ],
+    [
+      "gist id carrying a marker",
+      `<script src="https://gist.github.com/u/${YT_ID} youtube ~~~ x.js"></script>`,
+    ],
   ])("literal %s produces no iframe", (_case, body) => {
     const html = renderPostBody(body);
     expect(iframes(html)).toEqual([]);
