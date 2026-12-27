@@ -86,7 +86,7 @@ const faq_style_schema = z
     bg: style_enum(FAQ_BGS, COMMON_STYLE_DEFAULTS.bg),
     align: style_enum(SECTION_ALIGNS, FAQ_STYLE_DEFAULTS.align),
   })
-  .default({})
+  .prefault({})
 
 // Tolerant read: answers past the total budget are dropped instead of failing the whole section.
 function cap_answers_total<T extends { a: string }>(items: T[]): T[] {

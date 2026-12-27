@@ -7,6 +7,10 @@ import { z } from "zod";
 import { css_url_value, safe_url } from "../shared/utils/url_helpers";
 import { get_hive_images_endpoint, hive_image_proxy } from "./config";
 
+// The page CSP has no 'unsafe-eval': zod's JIT probe would log a violation. Must run before the first z.object,
+// and every schema module of this app imports this one.
+z.config({ jitless: true });
+
 export const URL_MAX_BYTES = 256;
 export const ALT_MAX_CHARS = 125;
 export const IMAGE_DIMENSION_RANGE = { min: 1, max: 8000 } as const;
@@ -96,7 +100,8 @@ function url_schema(check: (raw: unknown) => string | null, message: string) {
   return z.string().transform((value, ctx) => {
     const safe = check(value);
     if (safe === null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+      // continue: the save gate lists a bad URL together with missing alt text and section count errors.
+      ctx.addIssue({ code: "custom", message, continue: true });
       return z.NEVER;
     }
     return safe;

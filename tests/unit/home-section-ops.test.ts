@@ -645,7 +645,7 @@ describe("section_content_issues: example entries of a list", () => {
         z.object({ label: text_schema(1, 40), url: ContactUrlSchema }),
       ),
     }),
-    style_schema: z.object({ ...common_style_shape }).default({}),
+    style_schema: z.object({ ...common_style_shape }).prefault({}),
     style_defaults: {},
     text_limits: {},
     max_per_page: 1,

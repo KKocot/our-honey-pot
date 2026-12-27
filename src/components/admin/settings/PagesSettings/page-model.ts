@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import type { ZodIssue } from 'zod'
+import type { z } from 'zod'
 import {
   FOOTER_LIMITS,
   NAV_MAX_LINKS,
@@ -103,7 +103,7 @@ export function slug_issue(slug: string, other_slugs: readonly string[]): string
   return null
 }
 
-function describe_slug_issue(issue: ZodIssue | undefined): string {
+function describe_slug_issue(issue: z.core.$ZodIssue | undefined): string {
   if (!issue || issue.code === 'too_small' || issue.code === 'too_big') {
     return `Slug must be ${PAGE_SLUG_LENGTH.min}-${PAGE_SLUG_LENGTH.max} characters.`
   }
@@ -162,7 +162,7 @@ export function largest_page_index(pages: readonly PageDef[]): number {
   return pages.reduce((best, page, index) => (page_body_bytes(page) > page_body_bytes(pages[best]) ? index : best), 0)
 }
 
-function describe_field_issue(field: string, issue: ZodIssue, page: PageDef): string {
+function describe_field_issue(field: string, issue: z.core.$ZodIssue, page: PageDef): string {
   if (field === 'slug') return `Slug: ${describe_slug_issue(issue).replace(/\.$/, '')}`
   if (field === 'title' && page.title.trim() === '') return 'Title: add a title'
   return `${FIELD_LABELS[field] ?? field}: ${issue.message}`

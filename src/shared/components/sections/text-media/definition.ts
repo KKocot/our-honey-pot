@@ -42,7 +42,7 @@ const text_media_content_schema = z
     image: ImageRefSchema.optional(),
     cta: CtaSchema.optional(),
   })
-  .default({})
+  .prefault({})
 
 const text_media_style_schema = z
   .object({
@@ -51,7 +51,7 @@ const text_media_style_schema = z
     ratio: style_enum(TEXT_MEDIA_RATIOS, TEXT_MEDIA_STYLE_DEFAULTS.ratio),
     image_shape: style_enum(IMAGE_SHAPES, TEXT_MEDIA_STYLE_DEFAULTS.image_shape),
   })
-  .default({})
+  .prefault({})
 
 function ratio_value(ratio: string): number {
   const [w, h] = ratio.split(':').map(Number)

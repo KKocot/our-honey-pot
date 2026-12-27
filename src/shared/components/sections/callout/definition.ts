@@ -64,7 +64,7 @@ const callout_style_schema = z
     bg: style_enum(CALLOUT_BGS, COMMON_STYLE_DEFAULTS.bg),
     align: style_enum(SECTION_ALIGNS, CALLOUT_STYLE_DEFAULTS.align),
   })
-  .default({})
+  .prefault({})
 
 export const callout_definition: SectionDefinition<
   'callout',

@@ -45,7 +45,7 @@ const quote_style_schema = z
     ...common_style_shape,
     variant: style_enum(QUOTE_VARIANTS, QUOTE_STYLE_DEFAULTS.variant),
   })
-  .default({})
+  .prefault({})
 
 export const quote_definition: SectionDefinition<
   'quote',

@@ -521,7 +521,7 @@ describe("home section popover: a type known only to the registry", () => {
   });
   const style_schema = z
     .object({ ...common_style_shape, variant: z.string().default("plain") })
-    .default({});
+    .prefault({});
   const QUOTE: AnySectionDefinition = define_section({
     type: "quote-test",
     label: "Quote",

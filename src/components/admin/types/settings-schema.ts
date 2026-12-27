@@ -181,7 +181,7 @@ function shaped_schema<T>(parse: (raw: unknown) => Shaped<T>) {
   return z.unknown().transform((raw, ctx): T => {
     const parsed = parse(raw);
     if (parsed.ok) return parsed.value;
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid shape" });
+    ctx.addIssue({ code: "custom", message: "Invalid shape" });
     return z.NEVER;
   });
 }
@@ -190,7 +190,6 @@ function style_token_schema(key: StyleTokenRangeKey) {
   const fallback = defaultSettings[key];
   return z
     .number()
-    .finite()
     .transform((value) => clamp_style_token(key, value) ?? fallback)
     .optional()
     .default(fallback);
@@ -285,7 +284,7 @@ export const HomeSchema = z.object({
       sections.forEach((section, index) => {
         if (seen_ids.has(section.id)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: [index, "id"],
             message: `Duplicate section id "${section.id}"`,
           });
@@ -298,13 +297,13 @@ export const HomeSchema = z.object({
         ).length;
         if (count > HOME_SECTION_TYPE_MAX[type]) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message: `At most ${HOME_SECTION_TYPE_MAX[type]} "${type}" section(s) allowed`,
           });
         }
         if (get_section_definition(type).fixed && count !== 1) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message: `Home must contain exactly one "${type}" section`,
           });
         }
@@ -346,7 +345,7 @@ export const PagesSchema = z
     pages.forEach((page, index) => {
       if (seen_slugs.has(page.slug)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: [index, "slug"],
           message: `Duplicate page slug "${page.slug}"`,
         });
@@ -359,7 +358,7 @@ export const PagesSchema = z
     );
     if (total_bytes > PAGES_LIMITS.total_body_bytes) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: `Pages content is ${total_bytes} bytes, limit is ${PAGES_LIMITS.total_body_bytes} bytes (UTF-8)`,
       });
     }
@@ -381,7 +380,7 @@ const GLOBAL_FIELD_SCHEMAS = {
   footer: FooterSchema,
   home: HomeSchema,
   pages: PagesSchema,
-} as const satisfies Record<GlobalFieldKey, z.ZodTypeAny>;
+} as const satisfies Record<GlobalFieldKey, z.ZodType>;
 
 function parse_brand(raw: unknown): BrandSettings | undefined {
   if (!is_record(raw)) return undefined;
@@ -480,7 +479,7 @@ const REQUIRED_CONTENT_KEYS: Readonly<Record<string, ReadonlyArray<string>>> =
 
 function drop_invalid_optional_fields(
   section: Record<string, unknown>,
-  issues: z.ZodIssue[],
+  issues: z.core.$ZodIssue[],
 ): boolean {
   const type = String(section.type);
   const required = Object.hasOwn(REQUIRED_CONTENT_KEYS, type)
@@ -604,15 +603,24 @@ function tolerant_reader_schema<K extends GlobalFieldKey>(key: K) {
   return z.unknown().transform((raw, ctx): NonNullable<SettingsData[K]> => {
     const parsed = GLOBAL_FIELD_READERS[key](raw);
     if (parsed !== undefined && parsed !== null) return parsed;
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid value" });
+    ctx.addIssue({ code: "custom", message: "Invalid value" });
     return z.NEVER;
   });
 }
 
+type GlobalFieldOutput<K extends GlobalFieldKey> = z.output<
+  ReturnType<typeof tolerant_reader_schema<K>>
+>;
+
 function tolerant_schema<K extends GlobalFieldKey>(key: K) {
   return tolerant_reader_schema(key)
     .optional()
-    .default(() => structuredClone(defaultSettings[key]));
+    .default(
+      () =>
+        structuredClone(defaultSettings[key]) as z.core.util.NoUndefined<
+          GlobalFieldOutput<K>
+        >,
+    );
 }
 
 /** Replaces invalid global fields in place with clones of `defaults`; guards values that bypassed the schema. */

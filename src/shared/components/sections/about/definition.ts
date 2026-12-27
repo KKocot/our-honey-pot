@@ -72,7 +72,7 @@ const about_style_schema = z
     align: style_enum(SECTION_ALIGNS, ABOUT_STYLE_DEFAULTS.align),
     image_shape: style_enum(ABOUT_IMAGE_SHAPES, ABOUT_STYLE_DEFAULTS.image_shape),
   })
-  .default({})
+  .prefault({})
 
 export const about_definition: SectionDefinition<
   'about',

@@ -78,7 +78,7 @@ const links_style_schema = z
     layout: style_enum(LINKS_LAYOUTS, LINKS_STYLE_DEFAULTS.layout),
     align: style_enum(SECTION_ALIGNS, LINKS_STYLE_DEFAULTS.align),
   })
-  .default({})
+  .prefault({})
 
 // Highlights past the limit are dropped instead of failing the whole section on read.
 function cap_highlights(items: unknown[]): void {

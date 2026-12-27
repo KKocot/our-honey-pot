@@ -71,7 +71,7 @@ const hero_style_schema = z
     align: style_enum(SECTION_ALIGNS, HERO_STYLE_DEFAULTS.align),
     image_side: style_enum(IMAGE_SIDES, HERO_STYLE_DEFAULTS.image_side),
   })
-  .default({})
+  .prefault({})
 
 function variant_of(style: StyleValues): unknown {
   return style.variant ?? HERO_STYLE_DEFAULTS.variant

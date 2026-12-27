@@ -29,8 +29,8 @@ import { text_media_definition } from './text-media/definition'
 const POSTS_TEXT_LIMITS = Object.freeze({ title_chars: 60 })
 const POSTS_STYLE_DEFAULTS = Object.freeze({})
 
-const posts_content_schema = z.object({ title: text_schema(0, POSTS_TEXT_LIMITS.title_chars).optional() }).default({})
-const posts_style_schema = z.object(common_style_shape).default({})
+const posts_content_schema = z.object({ title: text_schema(0, POSTS_TEXT_LIMITS.title_chars).optional() }).prefault({})
+const posts_style_schema = z.object(common_style_shape).prefault({})
 
 /** The blog posts list: fixed, exactly one per page; its HTML comes from the posts island (renderer returns ''). */
 export const posts_definition: SectionDefinition<

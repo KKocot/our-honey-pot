@@ -65,7 +65,7 @@ const cta_band_style_schema = z
     variant: style_enum(CTA_BAND_VARIANTS, CTA_BAND_STYLE_DEFAULTS.variant),
     align: style_enum(SECTION_ALIGNS, CTA_BAND_STYLE_DEFAULTS.align),
   })
-  .default({})
+  .prefault({})
 
 export const cta_band_definition: SectionDefinition<
   'cta-band',

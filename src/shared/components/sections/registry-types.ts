@@ -144,7 +144,7 @@ export const section_base_shape = {
   placement: placement_schema(SECTION_PLACEMENT_CONTAINERS).optional(),
 }
 
-export function pick_valid<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown): T | undefined {
+export function pick_valid<T>(schema: z.ZodType<T>, value: unknown): T | undefined {
   const parsed = schema.safeParse(value)
   return parsed.success ? parsed.data : undefined
 }
@@ -157,7 +157,7 @@ export function raw_scan_window(values: ReadonlyArray<unknown>, limit: number): 
 }
 
 /** Valid entries of an untrusted list, at most `max`; a non-array yields []. */
-export function pick_valid_list<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown, max: number): T[] {
+export function pick_valid_list<T>(schema: z.ZodType<T>, value: unknown, max: number): T[] {
   if (!Array.isArray(value)) return []
   const picked: T[] = []
   for (const raw_item of raw_scan_window(value, max)) {
@@ -168,7 +168,10 @@ export function pick_valid_list<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, 
   return picked
 }
 
-export type SectionSchema<T extends string, C extends z.ZodTypeAny, S extends z.ZodTypeAny> = z.ZodObject<{
+/** `content` and `style` of a section are always objects. */
+export type ObjectSchema = z.ZodType<Record<string, unknown>>
+
+export type SectionSchema<T extends string, C extends ObjectSchema, S extends ObjectSchema> = z.ZodObject<{
   id: z.ZodString
   hidden: z.ZodOptional<z.ZodBoolean>
   placement: z.ZodOptional<SectionPlacementSchema>
@@ -178,11 +181,11 @@ export type SectionSchema<T extends string, C extends z.ZodTypeAny, S extends z.
 }>
 
 /** A parsed section of type `T` (what `HomeSection` narrows to). */
-export type SectionValue<T extends string, C extends z.ZodTypeAny, S extends z.ZodTypeAny> = z.output<
+export type SectionValue<T extends string, C extends ObjectSchema, S extends ObjectSchema> = z.output<
   SectionSchema<T, C, S>
 >
 
-export interface SectionDefaults<C extends z.ZodTypeAny, S extends z.ZodTypeAny> {
+export interface SectionDefaults<C extends ObjectSchema, S extends ObjectSchema> {
   content: z.output<C>
   style: z.output<S>
 }
@@ -324,8 +327,8 @@ export type FieldKind = FieldDescriptor['kind']
  */
 export interface SectionDefinition<
   T extends string = string,
-  C extends z.ZodTypeAny = z.ZodTypeAny,
-  S extends z.ZodTypeAny = z.ZodTypeAny,
+  C extends ObjectSchema = ObjectSchema,
+  S extends ObjectSchema = ObjectSchema,
   SD extends StyleDefaults = StyleDefaults,
   L extends TextLimits = TextLimits,
 > {
@@ -381,13 +384,13 @@ export interface SectionDefinition<
 }
 
 /** Any registered definition, e.g. the result of `get_section_definition` for a runtime string. */
-export type AnySectionDefinition = SectionDefinition<string, z.ZodTypeAny, z.ZodTypeAny, StyleDefaults, TextLimits>
+export type AnySectionDefinition = SectionDefinition<string, ObjectSchema, ObjectSchema, StyleDefaults, TextLimits>
 
 /** Input of `define_section`: `schema` is built, the flags below default to "not special". */
 export type SectionSpec<
   T extends string,
-  C extends z.ZodTypeAny,
-  S extends z.ZodTypeAny,
+  C extends ObjectSchema,
+  S extends ObjectSchema,
   SD extends StyleDefaults,
   L extends TextLimits,
 > = Omit<
@@ -433,7 +436,7 @@ export type SectionRenderers<D extends readonly AnySectionDefinition[]> = {
   readonly [E in D[number] as E['type']]: SectionRenderFn<E>
 }
 
-export function build_section_schema<T extends string, C extends z.ZodTypeAny, S extends z.ZodTypeAny>(
+export function build_section_schema<T extends string, C extends ObjectSchema, S extends ObjectSchema>(
   type: T,
   content_schema: C,
   style_schema: S,
@@ -468,8 +471,8 @@ export function base_style_controls(
 
 export function define_section<
   T extends string,
-  C extends z.ZodTypeAny,
-  S extends z.ZodTypeAny,
+  C extends ObjectSchema,
+  S extends ObjectSchema,
   SD extends StyleDefaults,
   L extends TextLimits,
 >(spec: SectionSpec<T, C, S, SD, L>): SectionDefinition<T, C, S, SD, L> {

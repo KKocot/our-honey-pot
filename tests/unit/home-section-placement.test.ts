@@ -205,8 +205,8 @@ describe("backward compatibility", () => {
         style: definition.style_schema,
       }),
     ) as unknown as [
-      z.ZodDiscriminatedUnionOption<"type">,
-      ...z.ZodDiscriminatedUnionOption<"type">[],
+      z.core.$ZodTypeDiscriminable,
+      ...z.core.$ZodTypeDiscriminable[],
     ],
   );
 

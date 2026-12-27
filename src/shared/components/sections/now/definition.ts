@@ -64,7 +64,7 @@ const now_style_schema = z
     bg: style_enum(TEXT_SECTION_BGS, COMMON_STYLE_DEFAULTS.bg),
     align: style_enum(SECTION_ALIGNS, NOW_STYLE_DEFAULTS.align),
   })
-  .default({})
+  .prefault({})
 
 export const now_definition: SectionDefinition<
   'now',

@@ -59,10 +59,46 @@ function issue_paths(
     : parsed.error.issues.map((issue) => issue.path.join("."));
 }
 
-function object_keys(schema: z.ZodTypeAny): string[] {
-  const inner = schema instanceof z.ZodDefault ? schema._def.innerType : schema;
+function object_keys(schema: z.ZodType): string[] {
+  const inner = schema instanceof z.ZodPrefault ? schema.unwrap() : schema;
   return inner instanceof z.ZodObject ? Object.keys(inner.shape) : [];
 }
+
+const COMMON_STYLE = {
+  width: "content",
+  spacing: "md",
+  bg: "none",
+  overlay: "dark-50",
+};
+
+const EXPECTED_STYLES: Record<string, Record<string, string>> = {
+  hero: {
+    ...COMMON_STYLE,
+    variant: "split",
+    height: "auto",
+    align: "start",
+    image_side: "end",
+  },
+  "text-media": {
+    ...COMMON_STYLE,
+    image_side: "start",
+    ratio: "4:5",
+    image_shape: "rounded",
+  },
+  about: {
+    ...COMMON_STYLE,
+    layout: "side",
+    align: "start",
+    image_shape: "circle",
+  },
+  links: { ...COMMON_STYLE, layout: "list", align: "center" },
+  callout: { ...COMMON_STYLE, align: "start" },
+  now: { ...COMMON_STYLE, align: "start" },
+  quote: { ...COMMON_STYLE, variant: "rule" },
+  faq: { ...COMMON_STYLE, align: "start" },
+  posts: COMMON_STYLE,
+  "cta-band": { ...COMMON_STYLE, variant: "band", align: "center" },
+};
 
 function set_path(
   target: Record<string, unknown>,
@@ -167,6 +203,46 @@ describe("section definitions", () => {
       );
     },
   );
+
+  it.each(
+    DEFINITIONS.map((definition) => [definition.type, definition] as const),
+  )(
+    "%s gets every style default for an empty, missing or undefined style",
+    (type, definition) => {
+      const expected = EXPECTED_STYLES[type];
+      const section = new_section(definition);
+      for (const path of definition.must_fill)
+        set_path(
+          section.content as Record<string, unknown>,
+          path,
+          must_fill_value(definition, path),
+        );
+      const { style: _style, ...without_style } = section;
+
+      expect(definition.style_schema.parse({})).toEqual(expected);
+      expect(definition.style_schema.parse(undefined)).toEqual(expected);
+      expect(definition.schema.parse(without_style).style).toEqual(expected);
+      expect(HomeSectionSchema.parse(without_style).style).toEqual(expected);
+    },
+  );
+
+  it("fills the content defaults of the fields left out", () => {
+    const content_of = (type: string, content: unknown) =>
+      get_section_definition(type)?.content_schema.parse(content);
+    expect(content_of("text-media", undefined)).toEqual({});
+    expect(content_of("posts", undefined)).toEqual({});
+    expect(content_of("links", {})).toEqual({ items: [] });
+    expect(content_of("callout", { title: "Hi" })).toEqual({
+      title: "Hi",
+      tone: "info",
+    });
+    const button = { label: "Go", url: "https://example.com/" };
+    expect(content_of("cta-band", { title: "Hi", button })).toEqual({
+      title: "Hi",
+      button,
+      consent_mode: "notice",
+    });
+  });
 
   it("returns fresh default objects on every call", () => {
     for (const definition of DEFINITIONS) {
