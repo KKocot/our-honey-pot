@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import { ISLAND_STYLES } from "astro/runtime/server/astro-island-styles.js";
+import { ISLAND_STYLES } from "@astrojs/runtime/_internal/server/astro-island-styles.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onRequest } from "../../src/middleware";
 

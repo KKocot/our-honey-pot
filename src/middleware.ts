@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Krzysztof Kocot
 
 import { defineMiddleware } from "astro:middleware";
-import islandScript from "astro/runtime/server/astro-island.prebuilt.js";
-import islandScriptDev from "astro/runtime/server/astro-island.prebuilt-dev.js";
-import { ISLAND_STYLES } from "astro/runtime/server/astro-island-styles.js";
-import idleDirective from "astro/runtime/client/idle.prebuilt.js";
-import loadDirective from "astro/runtime/client/load.prebuilt.js";
-import mediaDirective from "astro/runtime/client/media.prebuilt.js";
-import onlyDirective from "astro/runtime/client/only.prebuilt.js";
-import visibleDirective from "astro/runtime/client/visible.prebuilt.js";
+import islandScript from "@astrojs/runtime/_internal/server/astro-island.prebuilt.js";
+import islandScriptDev from "@astrojs/runtime/_internal/server/astro-island.prebuilt-dev.js";
+import { ISLAND_STYLES } from "@astrojs/runtime/_internal/server/astro-island-styles.js";
+import idleDirective from "@astrojs/runtime/_internal/client/idle.prebuilt.js";
+import loadDirective from "@astrojs/runtime/_internal/client/load.prebuilt.js";
+import mediaDirective from "@astrojs/runtime/_internal/client/media.prebuilt.js";
+import onlyDirective from "@astrojs/runtime/_internal/client/only.prebuilt.js";
+import visibleDirective from "@astrojs/runtime/_internal/client/visible.prebuilt.js";
 import { generateHydrationScript } from "solid-js/web";
 import "./lib/runtime-config";
 import { get_hive_signer_url } from "./lib/config";

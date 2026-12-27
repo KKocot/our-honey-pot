@@ -33,6 +33,12 @@ export default defineConfig({
 
   adapter,
 
+  // The Astro 7 default 'jsx' drops whitespace between inline elements
+  compressHTML: true,
+
+  // No Astro.session usage; @astrojs/node would otherwise default to fs storage, which breaks on a read-only rootfs
+  session: false,
+
   env: {
     schema: {
       HIVE_USERNAME: runtime_string(),

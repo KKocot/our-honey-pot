@@ -9,3 +9,17 @@ publicHoistPattern:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+
+overrides:
+  '@mapbox/node-pre-gyp>tar': 8.0.2
+  '@vercel/functions': 4.0.1
+  '@vercel/oidc': 6.0.1
+  '@vercel/cli-exec': 2.0.0
+  '@vercel/cli-config': 0.5.1
+  '@vercel/routing-utils': 6.6.2
+  '@vercel/routing-utils>path-to-regexp': 6.3.0
+  'svgo>css-select': 7.0.0
+  'svgo>css-what': 8.1.0
+  'babel-plugin-jsx-dom-expressions>parse5': 8.1.1
+  '@codemirror/language': 6.12.3
+  '@codemirror/legacy-modes': 6.5.2
