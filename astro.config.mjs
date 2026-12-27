@@ -67,6 +67,27 @@ export default defineConfig({
     optimizeDeps: {
       include: ["@hiveio/beekeeper"],
     },
+    ssr: {
+      // sanitize-html (CJS) require()s ESM-only htmlparser2; the Vercel function loader lacks require(esm), so bundle them
+      // plus their CJS deps, which Vercel does not trace once sanitize-html is bundled
+      noExternal: [
+        "sanitize-html",
+        "htmlparser2",
+        "domhandler",
+        "domutils",
+        "domelementtype",
+        "dom-serializer",
+        "entities",
+        "escape-string-regexp",
+        "is-plain-object",
+        "launder",
+        "dayjs",
+        "postcss",
+        "nanoid",
+        "picocolors",
+        "source-map-js",
+      ],
+    },
   },
 
   integrations: [solidJs()],
