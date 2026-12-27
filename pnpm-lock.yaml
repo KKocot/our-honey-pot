@@ -66,29 +66,23 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@hiveio/beekeeper':
-        specifier: 1.28.4
-        version: 1.28.4
+        specifier: 1.28.7-rc0
+        version: 1.28.7-rc0
       '@hiveio/hb-auth':
         specifier: 1.28.4-rc0
         version: 1.28.4-rc0
       '@hiveio/wax':
-        specifier: 1.28.4-rc0-stable.260111054828
-        version: 1.28.4-rc0-stable.260111054828
-      '@hiveio/wax-api-hafbe':
-        specifier: 1.28.5
-        version: 1.28.5
+        specifier: 2.0.2
+        version: 2.0.2
       '@hiveio/wax-api-jsonrpc':
-        specifier: 1.28.5
-        version: 1.28.5
-      '@hiveio/wax-signers-beekeeper':
-        specifier: 1.28.4-rc0-stable.260111054828
-        version: 1.28.4-rc0-stable.260111054828
+        specifier: 1.28.4
+        version: 1.28.4
       '@hiveio/wax-signers-keychain':
-        specifier: 1.28.6-rc10
-        version: 1.28.6-rc10
+        specifier: 2.0.2
+        version: 2.0.2
       '@hiveio/workerbee':
-        specifier: 1.28.4-rc0-stable.260203140905
-        version: 1.28.4-rc0-stable.260203140905(@hiveio/wax@1.28.4-rc0-stable.260111054828)
+        specifier: 1.28.4-rc1
+        version: 1.28.4-rc1(@hiveio/wax@2.0.2)
       '@tailwindcss/typography':
         specifier: ^0.5.19
         version: 0.5.19(tailwindcss@4.2.2)
@@ -766,47 +760,33 @@ packages:
   '@fontsource-variable/space-grotesk@5.3.0':
     resolution: {integrity: sha512-2IxmvfB08i9vnGB3Ym/AXvhRE+8XOjWMXIyDum03c+tPwH0FUoMNQfGpU8NXPxjbws0Vvss3AH0Zqt4oJBBAdw==}
 
-  '@hiveio/beekeeper@1.28.4':
-    resolution: {integrity: sha1-X+2VqUKItQPk4Dr+t+/sfQ+84YY=, tarball: https://gitlab.syncad.com/api/v4/projects/558/packages/npm/@hiveio/beekeeper/-/@hiveio/beekeeper-1.28.4.tgz}
-    engines: {node: ^20.11 || >= 21.2}
-
-  '@hiveio/beekeeper@1.28.4-rc0':
-    resolution: {integrity: sha1-qLgaAY/l+gXAdleuIeyaMAo6wxA=, tarball: https://gitlab.syncad.com/api/v4/projects/558/packages/npm/@hiveio/beekeeper/-/@hiveio/beekeeper-1.28.4-rc0.tgz}
+  '@hiveio/beekeeper@1.28.7-rc0':
+    resolution: {integrity: sha512-W3Mfg4AXkpv4XLbBmGF7VlFNbB7BNxfPt+0oNaXn4hCa3OfOTmJzjst03bxNjxptGe114qCU2kmPMHWugGV/1A==}
     engines: {node: ^20.11 || >= 21.2}
 
   '@hiveio/hb-auth@1.28.4-rc0':
-    resolution: {integrity: sha1-BSdkPZskmAIgG4ndYkCjIhjjjy8=, tarball: https://gitlab.syncad.com/api/v4/projects/429/packages/npm/@hiveio/hb-auth/-/@hiveio/hb-auth-1.28.4-rc0.tgz}
+    resolution: {integrity: sha512-L+AMU+1DksXe1zhfEOURUJ7zPOIiiYZoe+JnZzz7mfqtfy9oV+p24mFI/d+DsCx2P3Xg45waE7iGWB1OjObgZQ==}
     engines: {node: ^20.11 || >= 21.2}
 
-  '@hiveio/wax-api-hafbe@1.28.5':
-    resolution: {integrity: sha1-nI/+kYYVem+01wt378hb6KuQ9PQ=, tarball: https://gitlab.syncad.com/api/v4/projects/358/packages/npm/@hiveio/wax-api-hafbe/-/@hiveio/wax-api-hafbe-1.28.5.tgz}
+  '@hiveio/wax-api-jsonrpc@1.28.4':
+    resolution: {integrity: sha512-GOMSA9fQ9qVz2HK3QBi/EHbjYxBo2xelngDBuNDaQvgzPN3579j7SSFmxFj3Zd6c8UiDBT+OrGRjeL3RfCgC1w==}
 
-  '@hiveio/wax-api-jsonrpc@1.28.5':
-    resolution: {integrity: sha1-5p6FYgChTAuMomy6C3BegHE/0R4=, tarball: https://gitlab.syncad.com/api/v4/projects/198/packages/npm/@hiveio/wax-api-jsonrpc/-/@hiveio/wax-api-jsonrpc-1.28.5.tgz}
-
-  '@hiveio/wax-signers-beekeeper@1.28.4-rc0-stable.260111054828':
-    resolution: {integrity: sha1-YRN+ipwuVCrnNowszMtU3DUxWRI=, tarball: https://gitlab.syncad.com/api/v4/projects/419/packages/npm/@hiveio/wax-signers-beekeeper/-/@hiveio/wax-signers-beekeeper-1.28.4-rc0-stable.260111054828.tgz}
-
-  '@hiveio/wax-signers-keychain@1.28.6-rc10':
-    resolution: {integrity: sha1-C5F4gXqKPZiyjqeTNmzzs3KnR1g=, tarball: https://gitlab.syncad.com/api/v4/projects/419/packages/npm/@hiveio/wax-signers-keychain/-/@hiveio/wax-signers-keychain-1.28.6-rc10.tgz}
+  '@hiveio/wax-signers-keychain@2.0.2':
+    resolution: {integrity: sha512-G7v30kD1W2PpAIyqKJq9ooygvJ0jy3+WzAHNndHC+1vegLAqRFDIRhxBeFjCk6RkeHhi0DOHcT4R2Lg7F6Ry0g==}
 
   '@hiveio/wax@1.28.4-rc0':
-    resolution: {integrity: sha1-/Bn76DnbBPd8keqwsSzr3e7FFVc=, tarball: https://gitlab.syncad.com/api/v4/projects/419/packages/npm/@hiveio/wax/-/@hiveio/wax-1.28.4-rc0.tgz}
+    resolution: {integrity: sha512-CjYfSa4abzkASNgZtA2D50+6T7rmsw/hZIUGDOec+Haz1yuk5gbCgBi91nHUtP2mXlzXuv6VGESlYpKsd+V+kw==}
     engines: {node: ^20.11 || >= 21.2}
 
-  '@hiveio/wax@1.28.4-rc0-stable.260111054828':
-    resolution: {integrity: sha1-rNchwt9H+jJeLY2p7owF/Zab1Rs=, tarball: https://gitlab.syncad.com/api/v4/projects/419/packages/npm/@hiveio/wax/-/@hiveio/wax-1.28.4-rc0-stable.260111054828.tgz}
+  '@hiveio/wax@2.0.2':
+    resolution: {integrity: sha512-56XtjET1thX2rphHM/QwtQbjHws5N059NzabiVA8W7xSZE9x1Dw0HxIYNU2ZzlD1PJ1ux3bQfUyhJtbW+VrCCw==}
     engines: {node: ^20.11 || >= 21.2}
 
-  '@hiveio/wax@1.28.6-rc10':
-    resolution: {integrity: sha1-u1rHTJY2Hs0iOafgD8LMx6mGc+w=, tarball: https://gitlab.syncad.com/api/v4/projects/419/packages/npm/@hiveio/wax/-/@hiveio/wax-1.28.6-rc10.tgz}
-    engines: {node: ^20.11 || >= 21.2}
-
-  '@hiveio/workerbee@1.28.4-rc0-stable.260203140905':
-    resolution: {integrity: sha1-qnPv21gneI3LhTBjZuj6S/kdFYs=, tarball: https://gitlab.syncad.com/api/v4/projects/452/packages/npm/@hiveio/workerbee/-/@hiveio/workerbee-1.28.4-rc0-stable.260203140905.tgz}
+  '@hiveio/workerbee@1.28.4-rc1':
+    resolution: {integrity: sha512-JvM8oT7FlhYwtKa/KHXtIQVWbivnTEkscnHkWE0EOKfeUlnZhQWbmY8mpsRz3GMC+7RRVGh4mIIim+gMeLBsdQ==}
     engines: {node: ^20.11 || >= 21.2}
     peerDependencies:
-      '@hiveio/wax': '>= 1.28.4-rc0 < 1.28.5'
+      '@hiveio/wax': '>= 2.0.0 < 2.1.0'
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4077,43 +4057,30 @@ snapshots:
 
   '@fontsource-variable/space-grotesk@5.3.0': {}
 
-  '@hiveio/beekeeper@1.28.4': {}
-
-  '@hiveio/beekeeper@1.28.4-rc0': {}
+  '@hiveio/beekeeper@1.28.7-rc0': {}
 
   '@hiveio/hb-auth@1.28.4-rc0':
     dependencies:
       '@hiveio/wax': 1.28.4-rc0
       comlink: 4.4.2
 
-  '@hiveio/wax-api-hafbe@1.28.5': {}
+  '@hiveio/wax-api-jsonrpc@1.28.4': {}
 
-  '@hiveio/wax-api-jsonrpc@1.28.5': {}
-
-  '@hiveio/wax-signers-beekeeper@1.28.4-rc0-stable.260111054828':
+  '@hiveio/wax-signers-keychain@2.0.2':
     dependencies:
-      '@hiveio/beekeeper': 1.28.4-rc0
-      '@hiveio/wax': 1.28.4-rc0-stable.260111054828
-
-  '@hiveio/wax-signers-keychain@1.28.6-rc10':
-    dependencies:
-      '@hiveio/wax': 1.28.6-rc10
+      '@hiveio/wax': 2.0.2
 
   '@hiveio/wax@1.28.4-rc0':
     dependencies:
       events: 3.3.0
 
-  '@hiveio/wax@1.28.4-rc0-stable.260111054828':
+  '@hiveio/wax@2.0.2':
     dependencies:
       events: 3.3.0
 
-  '@hiveio/wax@1.28.6-rc10':
+  '@hiveio/workerbee@1.28.4-rc1(@hiveio/wax@2.0.2)':
     dependencies:
-      events: 3.3.0
-
-  '@hiveio/workerbee@1.28.4-rc0-stable.260203140905(@hiveio/wax@1.28.4-rc0-stable.260111054828)':
-    dependencies:
-      '@hiveio/wax': 1.28.4-rc0-stable.260111054828
+      '@hiveio/wax': 2.0.2
 
   '@img/colour@1.1.0':
     optional: true

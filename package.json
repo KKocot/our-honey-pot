@@ -39,14 +39,12 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/source-serif-4": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
-    "@hiveio/beekeeper": "1.28.4",
+    "@hiveio/beekeeper": "1.28.7-rc0",
     "@hiveio/hb-auth": "1.28.4-rc0",
-    "@hiveio/wax": "1.28.4-rc0-stable.260111054828",
-    "@hiveio/wax-api-hafbe": "1.28.5",
-    "@hiveio/wax-api-jsonrpc": "1.28.5",
-    "@hiveio/wax-signers-beekeeper": "1.28.4-rc0-stable.260111054828",
-    "@hiveio/wax-signers-keychain": "1.28.6-rc10",
-    "@hiveio/workerbee": "1.28.4-rc0-stable.260203140905",
+    "@hiveio/wax": "2.0.2",
+    "@hiveio/wax-api-jsonrpc": "1.28.4",
+    "@hiveio/wax-signers-keychain": "2.0.2",
+    "@hiveio/workerbee": "1.28.4-rc1",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/solid-query": "^5.90.20",
@@ -74,11 +72,5 @@
     "typescript": "^5.9.3",
     "vite-plugin-solid": "2.11.12",
     "vitest": "^5.0.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp"
-    ]
   }
 }

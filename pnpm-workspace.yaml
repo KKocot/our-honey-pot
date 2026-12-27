@@ -1,0 +1,11 @@
+packages:
+  - '.'
+
+minimumReleaseAge: 4320
+
+publicHoistPattern:
+  - '*'
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

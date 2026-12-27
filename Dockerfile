@@ -6,7 +6,7 @@ RUN corepack enable && corepack prepare pnpm@10 --activate
 WORKDIR /app
 
 # Copy package files, lockfile and pnpm config
-COPY package.json pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install dependencies (postinstall copies hb-auth assets to public/)
 RUN pnpm install --frozen-lockfile
