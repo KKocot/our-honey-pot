@@ -36,7 +36,7 @@ const show_popover = vi.hoisted(() => {
   Element.prototype.matches = function (this: Element, selector: string) {
     if (selector === ":popover-open") return shown.has(this);
     return matches.call(this, selector);
-  };
+  } as typeof matches;
   return { is_shown: (element: Element) => shown.has(element) };
 });
 
