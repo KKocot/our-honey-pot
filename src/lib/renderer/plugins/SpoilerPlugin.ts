@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import type MarkdownIt from "markdown-it";
-import type { Options } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
-import type Renderer from "markdown-it/lib/renderer.mjs";
+import type { MarkdownIt, RendererRule, Token } from "markdown-it";
 
 /** Configuration options for the spoiler plugin */
 interface SpoilerConfig {
@@ -37,9 +34,11 @@ const markdownItSpoiler = (md: MarkdownIt, config: SpoilerConfig = {}) => {
     defaultRevealText = "Reveal spoiler",
     revealTextMaxLength = 50,
   } = config;
-  const originalOpenRenderer = md.renderer.rules.blockquote_open;
-  const originalCloseRenderer = md.renderer.rules.blockquote_close;
-  const originalTextRenderer = md.renderer.rules.text;
+  const originalOpenRenderer: RendererRule | undefined =
+    md.renderer.rules.blockquote_open;
+  const originalCloseRenderer: RendererRule | undefined =
+    md.renderer.rules.blockquote_close;
+  const originalTextRenderer: RendererRule | undefined = md.renderer.rules.text;
   let spoilerMetadata: SpoilerMetadata | undefined;
 
   const extractSpoilerMetadata = (
@@ -74,13 +73,7 @@ const markdownItSpoiler = (md: MarkdownIt, config: SpoilerConfig = {}) => {
     return null;
   };
 
-  md.renderer.rules.blockquote_open = (
-    tokens: Token[],
-    idx: number,
-    options: Options,
-    env: Record<string, unknown>,
-    self: Renderer,
-  ): string => {
+  md.renderer.rules.blockquote_open = (tokens, idx, options, env, self) => {
     if (!spoilerMetadata) {
       spoilerMetadata = extractSpoilerMetadata(tokens, idx) ?? undefined;
       if (spoilerMetadata) {
@@ -94,13 +87,7 @@ const markdownItSpoiler = (md: MarkdownIt, config: SpoilerConfig = {}) => {
     return self.renderToken(tokens, idx, options);
   };
 
-  md.renderer.rules.blockquote_close = (
-    tokens: Token[],
-    idx: number,
-    options: Options,
-    env: Record<string, unknown>,
-    self: Renderer,
-  ): string => {
+  md.renderer.rules.blockquote_close = (tokens, idx, options, env, self) => {
     if (spoilerMetadata) {
       spoilerMetadata = undefined;
       return "</details>";
@@ -112,13 +99,7 @@ const markdownItSpoiler = (md: MarkdownIt, config: SpoilerConfig = {}) => {
     return self.renderToken(tokens, idx, options);
   };
 
-  md.renderer.rules.text = (
-    tokens: Token[],
-    idx: number,
-    options: Options,
-    env: Record<string, unknown>,
-    self: Renderer,
-  ): string => {
+  md.renderer.rules.text = (tokens, idx, options, env, self) => {
     if (spoilerMetadata && tokens[idx].content) {
       const prefixPattern = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const revealTextPattern = spoilerMetadata.revealText.replace(

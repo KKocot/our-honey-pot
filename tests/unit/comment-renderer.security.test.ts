@@ -107,6 +107,49 @@ describe("render_comment_body — open redirect", () => {
   });
 });
 
+describe("render_comment_body — linkify", () => {
+  function links(body: string): [href: string | null, text: string | null][] {
+    return Array.from(parse_fragment(render(body)).querySelectorAll("a")).map(
+      (a) => [a.getAttribute("href"), a.textContent],
+    );
+  }
+
+  it("links a domain without a scheme", () => {
+    expect(links("see example.com/path now")).toEqual([
+      ["http://example.com/path", "example.com/path"],
+    ]);
+  });
+
+  it("recognizes an email, while the sanitizer drops its mailto: href", () => {
+    expect(links("write to foo@example.com now")).toEqual([
+      [null, "foo@example.com"],
+    ]);
+  });
+
+  it.each([
+    [
+      "go https://user:pass@example.com/x now",
+      "https://user",
+      "go https://user:pass@example.com/x now",
+    ],
+    [
+      "go https://bank.com@evil.com now",
+      "https://bank.com",
+      "go https://bank.com@evil.com now",
+    ],
+  ])(
+    'keeps the part before "@" from hiding the real host in %s',
+    (body, href, text) => {
+      expect(links(body)).toEqual([[href, href]]);
+      expect(parse_fragment(render(body)).textContent?.trim()).toBe(text);
+    },
+  );
+
+  it("does not link bare IP addresses", () => {
+    expect(links("ping 192.168.1.1 now")).toEqual([]);
+  });
+});
+
 describe("render_comment_body — image proxy", () => {
   it("proxies hosts that only share the images endpoint prefix", () => {
     const html = render('<img src="https://images.hive.blog.evil.tld/x.png">');

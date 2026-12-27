@@ -26,6 +26,10 @@ const md = new MarkdownIt({
   linkify: true,
 });
 
+// linkify-it 6 turned off links without a scheme; keep them on as in v5.
+// urlAuth stays off: "https://bank.com@evil.com" links are a phishing vector.
+md.linkify.set({ fuzzyLink: true, fuzzyEmail: true, fuzzyIP: false });
+
 const HLJS_PREFIX_PATTERN = /^hljs(-[a-z_]+)?$/;
 const HLJS_SUBSCOPE_WHITELIST = new Set([
   "function_",

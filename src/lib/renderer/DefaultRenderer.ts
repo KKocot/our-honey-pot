@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import MarkdownIt from "markdown-it";
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from "markdown-it";
 import hljs from "highlight.js/lib/common";
 import { SecurityChecker } from "./security/SecurityChecker";
 import { HtmlDOMParser } from "./embedder/HtmlDOMParser";
@@ -27,7 +27,7 @@ export class DefaultRenderer {
   private tagTransformingSanitizer: TagTransformingSanitizer;
   private domParser: HtmlDOMParser;
   private plugins: RendererPlugin[] = [];
-  private md: MarkdownIt;
+  private md: MarkdownItInstance;
 
   /**
    * Creates a new DefaultRenderer instance

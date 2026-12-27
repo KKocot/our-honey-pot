@@ -7,14 +7,13 @@
  * so raw HTML and embeds cannot reach the page. Each mode has its own parser; text-media stays minimal.
  */
 
-import MarkdownIt from 'markdown-it'
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance, type Token } from 'markdown-it'
 import { PAGES_LIMITS, SECTION_TEXT_LIMITS } from '../../../components/admin/types/settings'
 import { safe_link_url } from '../../../lib/image-ref'
 import type { Locale } from '../../../lib/i18n'
 import { escape_html, escape_html_attr } from '../../formatters/html'
 import { new_tab_hint, render_image } from './utils'
 
-type Token = ReturnType<MarkdownIt['parse']>[number]
 type ParserMode = 'section' | 'page'
 
 // Bounds parse work for configs that bypass the schema byte limits (chain is untrusted).
@@ -27,14 +26,18 @@ const PAGE_IMAGE_RATIO = [16, 9] as const
 const SECTION_RULES = ['list', 'emphasis', 'link', 'newline', 'escape', 'entity']
 const PAGE_RULES = [...SECTION_RULES, 'heading', 'lheading', 'blockquote', 'table', 'image']
 
-const parsers = new Map<ParserMode, MarkdownIt>()
+const parsers = new Map<ParserMode, MarkdownItInstance>()
 
-function get_parser(mode: ParserMode): MarkdownIt {
+function get_parser(mode: ParserMode): MarkdownItInstance {
   const cached = parsers.get(mode)
   if (cached) return cached
-  const parser = new MarkdownIt('zero', { html: false, linkify: false, typographer: false, breaks: true })
-  // maxNesting is a runtime option missing from @types/markdown-it
-  Object.assign(parser.options, { maxNesting: MAX_NESTING })
+  const parser = new MarkdownIt('zero', {
+    html: false,
+    linkify: false,
+    typographer: false,
+    breaks: true,
+    maxNesting: MAX_NESTING,
+  })
   parser.enable(mode === 'page' ? PAGE_RULES : SECTION_RULES)
   parsers.set(mode, parser)
   return parser
@@ -49,7 +52,7 @@ function plain_text(children: Token[] | null): string {
 function render_page_image(token: Token): string {
   const alt = plain_text(token.children)
   const html = render_image(
-    { url: token.attrGet('src') ?? '', alt },
+    { url: String(token.attrGet('src') ?? ''), alt },
     { width: PAGE_IMAGE_WIDTH, ratio: PAGE_IMAGE_RATIO, class_name: 'page-prose-img' }
   )
   return html || escape_html(alt)
