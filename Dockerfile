@@ -1,48 +1,54 @@
-# Build stage
-FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 
-RUN corepack enable && corepack prepare pnpm@10 --activate
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# Keep in sync with packageManager in package.json: corepack runs that version inside /app
+RUN corepack enable && corepack prepare pnpm@10.29.3 --activate
 
 WORKDIR /app
 
-# Copy package files, lockfile and pnpm config
+FROM base AS builder
+
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Install dependencies (postinstall copies hb-auth assets to public/)
+# postinstall copies hb-auth assets into public/auth/assets, so it must run before the build
 RUN pnpm install --frozen-lockfile
 
-# Copy source code
 COPY . .
 
-# Build the application (Astro SSR with @astrojs/node standalone)
 RUN pnpm run build
 
-# Production stage
+FROM base AS prod-deps
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Scripts skipped: postinstall only feeds public/, which is already baked into dist/client
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runner
 
 WORKDIR /app
 
-# Create non-root user for security
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 astro
+RUN addgroup -S -g 1001 nodejs && \
+    adduser -S -D -H -u 1001 -G nodejs astro
 
-# Copy built application and production dependencies
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/scripts/start.mjs ./scripts/start.mjs
+COPY --from=prod-deps --chown=1001:1001 /app/node_modules ./node_modules
+COPY --from=builder --chown=1001:1001 /app/dist ./dist
+COPY --from=builder --chown=1001:1001 /app/package.json ./
+COPY --from=builder --chown=1001:1001 /app/scripts/start.mjs ./scripts/start.mjs
 
-# Set ownership
-RUN chown -R astro:nodejs /app
+# Heap cap sized for the 256m container limit (no swap) set by hive-blog-service
+ENV HOST=0.0.0.0 \
+    PORT=4327 \
+    NODE_ENV=production \
+    NODE_OPTIONS=--max-old-space-size=192
 
-USER astro
+USER 1001:1001
 
-# Expose port (our-honey-pot defaults to 4327)
 EXPOSE 4327
 
-ENV HOST=0.0.0.0
-ENV PORT=4327
-ENV NODE_ENV=production
+# /auth/worker.js answers HEAD without a body and never calls the Hive API
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||4327)+'/auth/worker.js',{method:'HEAD'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
-# Start the server (validates the runtime env before listening)
+# start.mjs validates the runtime env before listening
 CMD ["node", "./scripts/start.mjs"]

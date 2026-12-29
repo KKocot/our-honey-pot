@@ -34,8 +34,7 @@ Our Honey Pot is a community blog platform that uses Hive blockchain to store an
 ### Additional for VPS/Docker deployments:
 
 - A VPS (Virtual Private Server) with Docker installed
-- Traefik reverse proxy running with `common_proxy_network` network configured
-- A domain name pointed to your VPS
+- A running `hive-blog-service`, which creates the blog containers and their Traefik routing
 
 ## Configuration (runtime environment)
 
@@ -101,50 +100,43 @@ You can add a custom domain later in Vercel dashboard settings.
 
 ## Advanced Deployment on VPS (Docker)
 
-If you have your own server and want full control, you can deploy with Docker.
+This repository only provides the image. `hive-blog-service` starts one container per community blog from `our-honey-pot:latest`, sets its environment and routes its domain.
 
-**IMPORTANT**: This project REQUIRES Traefik reverse proxy with `common_proxy_network` external network. The container will not start without it.
+Build on the VPS, in the clone at `/home/barddev/hive-blog-service/images/our-honey-pot`:
 
-### Steps
-
-1. Connect to your VPS via SSH
-
-2. Clone this repository:
+1. Update the clone (its working tree must be clean) and build a candidate image:
 
 ```bash
-git clone https://github.com/KKocot/our-honey-pot.git
-cd our-honey-pot
+git fetch
+git merge --ff-only <sha>
+docker build -t our-honey-pot:candidate .
 ```
 
-3. Create a `.env` file with your settings (Docker Compose passes them to the container at runtime, see [Configuration](#configuration-runtime-environment)):
+2. Start a trial container with the same limits as a real blog:
 
 ```bash
-HIVE_USERNAME=hive-123456
-DOMAIN=yourdomain.com
-PUBLIC_SITE_URL=https://yourdomain.com
+docker run -d --name our-honey-pot-trial \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  --memory 256m --memory-swap 256m --cpus 0.5 --pids-limit 256 \
+  -e PORT=4321 -e HIVE_USERNAME=hive-123456 -e PUBLIC_SITE_URL=https://example.com \
+  our-honey-pot:candidate
 ```
 
-4. Verify Traefik is running:
+3. Check that both pages return 200, then remove the trial container:
 
 ```bash
-docker network ls | grep common_proxy_network
+docker exec our-honey-pot-trial node -e "for (const p of ['/', '/admin']) fetch('http://127.0.0.1:4321' + p).then((r) => console.log(p, r.status))"
+docker rm -f our-honey-pot-trial
 ```
 
-If the network doesn't exist, set up Traefik first before continuing.
-
-5. Build and start the container:
+4. Keep the current image for rollback and publish the new one:
 
 ```bash
-docker compose up -d --build
+docker tag our-honey-pot:latest our-honey-pot:previous
+docker tag our-honey-pot:candidate our-honey-pot:latest
 ```
 
-6. Check if it's running:
-
-```bash
-docker logs -f our-honey-pot
-```
-
-Your community blog will be available at your domain via HTTPS through Traefik.
+Running blogs keep the old image until `hive-blog-service` creates or recreates their container.
 
 ## Admin Panel
 
