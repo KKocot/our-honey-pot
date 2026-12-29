@@ -356,3 +356,27 @@ export function hive_image_proxy(
 
   return `${get_hive_images_endpoint()}/${size}/${source}`;
 }
+
+// Parsed on purpose: a string prefix also matches "images.hive.blog.evil.com" and "images.hive.blog@evil.com".
+// Returns the parsed form: raw "https:images.hive.blog/x" is a relative path for a browser on an https page.
+function image_proxy_href(url: string): string | null {
+  try {
+    const endpoint_prefix = new URL(get_hive_images_endpoint()).href.replace(
+      /\/*$/,
+      "/",
+    );
+    const { href } = new URL(url);
+    return href.startsWith(endpoint_prefix) ? href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Idempotent hive_image_proxy: a URL already served by the proxy is kept, any other one is proxied */
+export function ensure_image_proxied(url: string, width: number): string {
+  const protocol = get_hive_images_endpoint().startsWith("http://")
+    ? "http:"
+    : "https:";
+  const absolute = url.trim().replace(/^\/\//, `${protocol}//`);
+  return image_proxy_href(absolute) ?? hive_image_proxy(absolute, width);
+}

@@ -7,11 +7,12 @@ import {
   HiveLinkRewritePlugin,
   ImagePlaceholderPlugin,
 } from "./renderer/index";
+import { MarkupDepthError, TOO_DEEP_HTML } from "./renderer/security/TagDepth";
 import { escape_html } from "../shared/formatters/html";
 import {
+  ensure_image_proxied,
   get_hive_blog_url,
   get_hive_images_endpoint,
-  hive_image_proxy,
 } from "./config";
 
 // The blog origin is unknown in SSR (one image, N blogs), so relative links resolve against a sentinel origin.
@@ -65,7 +66,7 @@ function create_renderer(): DefaultRenderer {
       new HiveLinkRewritePlugin(),
       new ImagePlaceholderPlugin(),
     ],
-    imageProxyFn: (url: string) => hive_image_proxy(url, 768),
+    imageProxyFn: (url: string) => ensure_image_proxied(url, 768),
     usertagUrlFn: (account: string) => `${get_hive_blog_url()}/@${account}`,
     hashtagUrlFn: (hashtag: string) =>
       `${get_hive_blog_url()}/trending/${hashtag}`,
@@ -82,6 +83,7 @@ export function renderPostBody(body: string): string {
   try {
     return get_renderer().render(body);
   } catch (error) {
+    if (error instanceof MarkupDepthError) return TOO_DEEP_HTML;
     console.error("[Renderer] Error rendering post body:", error);
     return `<p>${escape_html(body)}</p>`;
   }

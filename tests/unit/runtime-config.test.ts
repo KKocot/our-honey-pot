@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   build_runtime_config,
+  ensure_image_proxied,
   get_hive_api_endpoints,
   get_hive_blog_url,
   get_runtime_config,
@@ -94,6 +95,19 @@ describe("runtime values", () => {
     expect(get_hive_blog_url()).toBe("https://blog.example");
     expect(config_module.get_hive_username()).toBe("hive-123");
     expect(renderPostBody("@alice")).toContain("https://blog.example/@alice");
+  });
+
+  it.each([
+    ["https://img.example", "https://img.example"],
+    ["http://localhost:8080", "http://localhost:8080"],
+  ])("proxies images exactly once through %s", (endpoint, proxy) => {
+    set_server_env_reader(reader_of({ PUBLIC_HIVE_IMAGES_ENDPOINT: endpoint }));
+    const once = ensure_image_proxied("https://x.example/a.png", 10);
+    expect(once).toBe(`${proxy}/10x0/https://x.example/a.png`);
+    expect(ensure_image_proxied(once, 10)).toBe(once);
+    expect(renderPostBody("![x](https://images.hive.blog/a.png)")).toContain(
+      `src="${proxy}/768x0/https://images.hive.blog/a.png"`,
+    );
   });
 
   it("uses mainnet fallbacks for a mainnet endpoint", () => {

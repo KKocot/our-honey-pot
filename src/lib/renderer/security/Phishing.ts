@@ -575,10 +575,21 @@ export class Phishing {
    * @returns {boolean}
    */
   public static looksPhishy = (questionableUrl: string) => {
-    for (const domain of domains) {
-      if (questionableUrl.toLowerCase().indexOf(domain) > -1) return true;
-    }
-
-    return false;
+    const candidates = [
+      questionableUrl.toLowerCase(),
+      canonicalHref(questionableUrl),
+    ];
+    return domains.some((domain) =>
+      candidates.some((candidate) => candidate.includes(domain)),
+    );
   };
+}
+
+// What the browser opens: "https://steem\til.com" and "https://steemil%2Ecom" both lead to steemil.com
+function canonicalHref(url: string): string {
+  try {
+    return new URL(url, 'https://relative.invalid/').href.toLowerCase();
+  } catch {
+    return '';
+  }
 }

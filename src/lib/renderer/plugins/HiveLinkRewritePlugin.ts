@@ -6,17 +6,17 @@ import type { RendererPlugin } from "./RendererPlugin";
 /**
  * Domains used by Hive frontends that should be rewritten to internal links.
  */
-const HIVE_DOMAINS = [
-  "peakd\\.com",
-  "www\\.peakd\\.com",
-  "ecency\\.com",
-  "www\\.ecency\\.com",
-  "hive\\.blog",
-  "www\\.hive\\.blog",
-  "blog\\.openhive\\.network",
+export const HIVE_DOMAINS = [
+  "peakd.com",
+  "www.peakd.com",
+  "ecency.com",
+  "www.ecency.com",
+  "hive.blog",
+  "www.hive.blog",
+  "blog.openhive.network",
 ];
 
-const DOMAIN_PATTERN = HIVE_DOMAINS.join("|");
+const DOMAIN_PATTERN = HIVE_DOMAINS.join("|").replaceAll(".", "\\.");
 
 /**
  * Matches an <a> tag whose href points to a known Hive frontend domain.

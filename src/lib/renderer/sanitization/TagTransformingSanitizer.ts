@@ -7,6 +7,7 @@
 import sanitize from "sanitize-html";
 import { Localization, type LocalizationOptions } from "../Localization";
 import { StaticConfig } from "../StaticConfig";
+import { stripUrlCredentials } from "../security/UrlCredentials";
 
 // Pre-computed constants for span class filtering (syntax highlighting).
 // Avoids recreating Set and RegExp on every sanitize call.
@@ -140,7 +141,7 @@ export class TagTransformingSanitizer {
                 height: this.options.iframeHeight + "",
                 frameborder: "0",
                 allowfullscreen: "allowfullscreen",
-                referrerpolicy: "no-referrer",
+                referrerpolicy: item.referrerPolicy ?? "no-referrer",
                 loading: "lazy",
                 sandbox: IFRAME_SANDBOX,
                 allow: IFRAME_ALLOW,
@@ -174,10 +175,15 @@ export class TagTransformingSanitizer {
             return retTagOnImagesNotAllowed;
           }
           // See https://github.com/punkave/sanitize-html/issues/117
-          const { src, alt } = attribs;
-          if (!/^(https?:)?\/\//i.test(src)) {
+          const { src: author_src, alt } = attribs;
+          // Last point where an author image can reach the output, so the proxy is enforced here.
+          // Forcing https first lets "http://<proxy>/x" be recognised as already proxied.
+          const src = /^(https?:)?\/\//i.test(author_src)
+            ? this.options.imageProxyFn(author_src.replace(/^http:\/\//i, "//"))
+            : "";
+          if (!src) {
             console.warn(
-              `[TagTransformingSanitizer] Blocked image (invalid src)${this.formatPostContext()}: src="${src || "(empty)"}"`,
+              `[TagTransformingSanitizer] Blocked image (invalid src)${this.formatPostContext()}: src="${author_src || "(empty)"}"`,
             );
             this.sanitizationErrors.push(
               "An image in this post did not save properly.",
@@ -189,8 +195,7 @@ export class TagTransformingSanitizer {
             return retTagOnNoUrl;
           }
 
-          const atts: sanitize.Attributes = {};
-          atts.src = src.replace(/^http:\/\//i, "//"); // replace http:// with // to force https when needed
+          const atts: sanitize.Attributes = { src };
           if (alt && alt !== "") {
             atts.alt = alt;
           }
@@ -274,7 +279,7 @@ export class TagTransformingSanitizer {
           const attys: sanitize.Attributes = { ...attribs };
           let { href } = attribs;
           if (href) {
-            href = href.trim();
+            href = stripUrlCredentials(href.trim());
             attys.href = href;
           }
           if (href && !this.options.isLinkSafeFn(href)) {
@@ -327,6 +332,9 @@ export class TagTransformingSanitizer {
     if (typeof o.noImage !== "boolean") {
       throw new Error("TagsSanitizerOptions.noImage must be a boolean");
     }
+    if (typeof o.imageProxyFn !== "function") {
+      throw new Error("TagsSanitizerOptions.imageProxyFn must be a function");
+    }
     if (typeof o.isLinkSafeFn !== "function") {
       throw new Error("TagsSanitizerOptions.isLinkSafeFn must be a function");
     }
@@ -346,6 +354,8 @@ export interface TagsSanitizerOptions {
   cssClassForInternalLinks?: string;
   cssClassForExternalLinks?: string;
   noImage: boolean;
+  /** Must be idempotent: most URLs were already proxied by HtmlDOMParser */
+  imageProxyFn: (url: string) => string;
   isLinkSafeFn: (url: string) => boolean;
   addExternalCssClassToMatchingLinksFn: (url: string) => boolean;
 }

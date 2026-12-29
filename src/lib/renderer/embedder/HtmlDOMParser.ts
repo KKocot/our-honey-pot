@@ -11,6 +11,7 @@ import { Localization, type LocalizationOptions } from "../Localization";
 import { AssetEmbedder, type AssetEmbedderOptions } from "./AssetEmbedder";
 import { YoutubeEmbedder } from "./YoutubeEmbedder";
 import { AccountNameValidator } from "../security/AccountNameValidator";
+import { MAX_TAG_DEPTH, MarkupDepthError } from "../security/TagDepth";
 import linksRe, { any_link as linksAny } from "./Links";
 
 export class HtmlDOMParser {
@@ -99,6 +100,7 @@ export class HtmlDOMParser {
       communities: new Set(),
     };
     this.embedder.startDocument();
+    this.linkSanitizer.startDocument();
 
     try {
       const doc: Document = this.domParser.parseFromString(
@@ -110,6 +112,7 @@ export class HtmlDOMParser {
 
       this.parsedDocument = doc;
     } catch (error) {
+      if (error instanceof MarkupDepthError) throw error;
       const err = error instanceof Error ? error : new Error(String(error));
       throw new HtmlDOMParserError("Parsing error", err);
     }
@@ -145,36 +148,22 @@ export class HtmlDOMParser {
   }
 
   /**
-   * Type guard to check if a node is an HTMLImageElement
+   * Reads an attribute the way browsers do: name in any case, first occurrence wins.
+   * xmldom keeps `HREF` and `href` side by side, so with mutation enabled they are merged into one.
    */
-  private isHTMLImageElement(node: unknown): node is HTMLImageElement {
-    return (
-      this.isElementNode(node) &&
-      node.tagName.toLowerCase() === "img" &&
-      "src" in node
+  private readAttribute(node: Element, name: string): string | null {
+    const matching = Array.from(node.attributes).filter(
+      (attr) => attr.name.toLowerCase() === name,
     );
-  }
+    if (matching.length === 0) return null;
 
-  /**
-   * Type guard to check if a node is an HTMLIFrameElement
-   */
-  private isHTMLIFrameElement(node: unknown): node is HTMLIFrameElement {
-    return (
-      this.isElementNode(node) &&
-      node.tagName.toLowerCase() === "iframe" &&
-      "src" in node
-    );
-  }
-
-  /**
-   * Type guard to check if a node is an HTMLAnchorElement
-   */
-  private isHTMLAnchorElement(node: unknown): node is HTMLAnchorElement {
-    return (
-      this.isElementNode(node) &&
-      node.tagName.toLowerCase() === "a" &&
-      "href" in node
-    );
+    const value = matching[0].value;
+    const isCanonical = matching.length === 1 && matching[0].name === name;
+    if (this.mutate && !isCanonical) {
+      matching.forEach((attr) => node.removeAttribute(attr.name));
+      node.setAttribute(name, value);
+    }
+    return value;
   }
 
   /**
@@ -200,33 +189,33 @@ export class HtmlDOMParser {
    * - Applies mutations to the DOM if mutation is enabled
    *
    * @param node - The DOM node to traverse (Document or ChildNode)
-   * @param depth - The current depth in the DOM tree (used for recursion)
+   * @param linkDepth - Number of `<a>` elements around the node
    * @private
    */
-  private traverseDOMNode(node: Document | ChildNode, depth = 0) {
+  private traverseDOMNode(node: Document | ChildNode, linkDepth = 0) {
     if (!node || !node.childNodes) {
       return;
     }
 
     Array.from(node.childNodes).forEach((child) => {
-      const tag = this.isElementNode(child)
-        ? child.tagName.toLowerCase()
-        : null;
-      if (tag) {
+      let childLinkDepth = linkDepth;
+      // xmldom nodes have no `src`/`href` properties, only attributes: recognise elements by tag name
+      if (this.isElementNode(child)) {
+        const tag = child.tagName.toLowerCase();
         this.state.htmltags.add(tag);
-      }
-
-      if (this.isHTMLImageElement(child)) {
-        this.processImgTag(child);
-      } else if (this.isHTMLIFrameElement(child)) {
-        this.processIframeTag(child);
-      } else if (this.isHTMLAnchorElement(child)) {
-        this.processLinkTag(child);
+        if (tag === "img") this.processImgTag(child);
+        else if (tag === "iframe") this.processIframeTag(child);
+        else if (tag === "a") {
+          // exceeds_tag_depth reads tags like a browser; xmldom ignores a "</a>" that follows an open <p>
+          if (++childLinkDepth > MAX_TAG_DEPTH) throw new MarkupDepthError();
+          const isReplaced = this.processLinkTag(child);
+          if (isReplaced) return;
+        }
       } else if (this.isTextNode(child)) {
         this.processTextNode(child);
       }
 
-      this.traverseDOMNode(child, depth + 1);
+      this.traverseDOMNode(child, childLinkDepth);
     });
   }
 
@@ -237,14 +226,14 @@ export class HtmlDOMParser {
    * - Extracts the href URL from the anchor tag
    * - Adds the URL to the state's links collection
    * - If mutation is enabled:
-   *   - Sanitizes the link to protect against phishing attempts
+   *   - Checks the link against phishing attempts
    *   - For potentially dangerous links:
    *     - Replaces the anchor with a div containing phishing warning
    *     - Adds 'phishy' class and warning title
-   *   - For safe links:
-   *     - Updates the href attribute with the sanitized URL
+   *   - Safe links keep the author's href (relative links, mailto: etc. are not rewritten)
    *
    * @param child - The anchor element to process
+   * @returns true when the anchor was replaced with a warning
    * @private
    *
    * @example
@@ -256,77 +245,34 @@ export class HtmlDOMParser {
    * // Input:  <a href="http://suspicious-site.com">Link</a>
    * // Output: <div class="phishy" title="[phishing warning]">Link / http://suspicious-site.com</div>
    */
-  private processLinkTag(child: HTMLAnchorElement) {
+  private processLinkTag(child: Element): boolean {
     const parent = child.parentNode;
-    if (!parent) return;
+    const url = this.readAttribute(child, "href");
+    if (!parent || !url) return false;
 
-    const url = child.getAttribute("href");
-    if (url) {
-      this.state.links.add(url);
-      if (this.mutate) {
-        const urlTitle = child.textContent || "";
-        const sanitizedLink = this.linkSanitizer.sanitizeLink(url, urlTitle);
-        if (sanitizedLink === false) {
-          const doc = child.ownerDocument;
-          if (!doc) return;
-          const phishyDiv = doc.createElement("div");
-          phishyDiv.textContent = `${child.textContent} / ${url}`;
-          phishyDiv.setAttribute("title", this.localization.phishingWarning);
-          phishyDiv.setAttribute("class", "phishy");
-          parent.insertBefore(phishyDiv, child);
-          parent.removeChild(child);
-        } else {
-          child.setAttribute("href", sanitizedLink);
-        }
-      }
-    }
+    this.state.links.add(url);
+    if (!this.mutate) return false;
+
+    const text = child.textContent || "";
+    const doc = child.ownerDocument;
+    if (!doc || !this.linkSanitizer.isPhishingHref(url, text)) return false;
+
+    const phishyDiv = doc.createElement("div");
+    phishyDiv.textContent = `${text} / ${url}`;
+    phishyDiv.setAttribute("title", this.localization.phishingWarning);
+    phishyDiv.setAttribute("class", "phishy");
+    parent.insertBefore(phishyDiv, child);
+    parent.removeChild(child);
+    return true;
   }
 
   /**
-   * Processes an iframe tag in the DOM, wrapping it in a div for responsive display.
-   *
-   * This method:
-   * - Extracts and reports the iframe's source URL
-   * - If mutation is enabled:
-   *   - Wraps the iframe in a div with class 'videoWrapper' for responsive sizing
-   *   - Only wraps if not already wrapped in a videoWrapper div
-   * - Maintains the original iframe attributes and content
-   *
-   * @param child - The iframe element to process
-   * @private
-   *
-   * @example
-   * // Input:  <iframe src="https://youtube.com/embed/123"></iframe>
-   * // Output: <div class="videoWrapper"><iframe src="https://youtube.com/embed/123"></iframe></div>
+   * Reports the source of an author-written iframe. The element itself stays where the author put it;
+   * for a bare iframe CSS (rendered-content.css) sets only the width, the height comes from its attribute.
    */
-  private processIframeTag(child: HTMLIFrameElement) {
-    const url = child.getAttribute("src");
+  private processIframeTag(child: Element) {
+    const url = this.readAttribute(child, "src");
     if (url) this.reportIframeLink(url);
-
-    if (!this.mutate) {
-      return;
-    }
-
-    const parentNode = child.parentNode;
-    const tag = this.isElementNode(parentNode)
-      ? parentNode.tagName.toLowerCase()
-      : null;
-    if (
-      tag === "div" &&
-      this.isElementNode(parentNode) &&
-      parentNode.getAttribute("class") === "videoWrapper"
-    ) {
-      return;
-    }
-    const html = this.xmlSerializer.serializeToString(child);
-    const wrapper = this.domParser.parseFromString(
-      `<div class="videoWrapper">${html}</div>`,
-    );
-    const parent = child.parentNode;
-    if (parent) {
-      parent.appendChild(wrapper);
-      parent.removeChild(child);
-    }
   }
 
   /**
@@ -363,8 +309,8 @@ export class HtmlDOMParser {
    * @param child - The img element to process
    * @private
    */
-  private processImgTag(child: HTMLImageElement) {
-    const url = child.getAttribute("src");
+  private processImgTag(child: Element) {
+    const url = this.readAttribute(child, "src");
     if (url) {
       this.state.images.add(url);
       if (this.mutate) {

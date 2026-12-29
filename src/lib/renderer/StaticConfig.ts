@@ -27,6 +27,15 @@ const TWITCH_CHANNEL_PATTERN = /^[A-Za-z0-9_]{1,25}$/;
 const TWITCH_VIDEO_PATTERN = /^v?\d{1,20}$/;
 const TWITCH_COLLECTION_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const HOSTNAME_PATTERN = /^[a-z0-9.-]{1,253}$/i;
+// YouTube refuses to play ("Error 153") when the embed request carries no referrer.
+const YOUTUBE_REFERRER_POLICY = "strict-origin-when-cross-origin";
+
+interface IframeWhitelistEntry {
+  re: RegExp;
+  fn: (src: string) => string | null;
+  /** Defaults to "no-referrer" */
+  referrerPolicy?: string;
+}
 
 function build_twitch_player_url(src: string): string | null {
   let parsed: URL;
@@ -61,6 +70,7 @@ function build_twitch_player_url(src: string): string | null {
 
 export class StaticConfig {
   public static sanitization = {
+    youtubeReferrerPolicy: YOUTUBE_REFERRER_POLICY,
     iframeWhitelist: [
       {
         re: /^(?:@?(?:https?:)?\/\/)?(?:www\.)?(twitter|x)\.com\/(?:\w+\/status|status)\/(\d{1,20})/i,
@@ -103,6 +113,7 @@ export class StaticConfig {
           }
           return `https://www.youtube.com/embed/${m[1]}`;
         },
+        referrerPolicy: YOUTUBE_REFERRER_POLICY,
       },
       {
         re: /^https:\/\/w\.soundcloud\.com\/player\/.*/i,
@@ -168,7 +179,7 @@ export class StaticConfig {
           return `https://platform.twitter.com/embed/Tweet.html?id=${match[1]}`;
         },
       },
-    ],
+    ] as IframeWhitelistEntry[],
     noImageText: "(Image not shown due to low ratings)",
     allowedTags: `
     div, iframe, del, span,

@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
+import { HIVE_DOMAINS } from '../plugins/HiveLinkRewritePlugin';
 import { Phishing } from './Phishing';
 
+const MAX_WARNINGS_PER_DOCUMENT = 10;
+const MAX_LOGGED_CHARS = 200;
+
 export class LinkSanitizer {
+  private warningsLeft = MAX_WARNINGS_PER_DOCUMENT;
   private options: LinkSanitizerOptions;
   private baseUrl: URL;
   private topLevelsBaseDomain: string;
@@ -32,21 +37,61 @@ export class LinkSanitizer {
     // Log.log().debug('LinkSanitizer#sanitizeLink', {url, urlTitle});
 
     if (Phishing.looksPhishy(url)) {
-      console.warn('[LinkSanitizer] phishing link detected (phishing list):', {
-        url,
-        urlTitle,
-      });
+      this.warn('phishing list', url, urlTitle);
       return false;
     }
 
     if (this.isPseudoLocalUrl(url, urlTitle)) {
-      console.warn(
-        '[LinkSanitizer] phishing link detected (pseudo local url):',
-        { url, urlTitle },
-      );
+      this.warn('pseudo local url', url, urlTitle);
       return false;
     }
     return url;
+  }
+
+  /** Renews the warning budget; call before each rendered document */
+  public startDocument(): void {
+    this.warningsLeft = MAX_WARNINGS_PER_DOCUMENT;
+  }
+
+  // Any account can publish a post with thousands of such links, so the log is capped per document
+  private warn(reason: string, url: string, urlTitle: string): void {
+    if (this.warningsLeft === 0) return;
+    this.warningsLeft--;
+    const suffix =
+      this.warningsLeft === 0
+        ? '; further links in this document not logged'
+        : '';
+    console.warn(
+      `[LinkSanitizer] phishing link detected (${reason})${suffix}:`,
+      {
+        url: url.slice(0, MAX_LOGGED_CHARS),
+        urlTitle: urlTitle.slice(0, MAX_LOGGED_CHARS),
+      },
+    );
+  }
+
+  /**
+   * Phishing verdict for an author-written href. Unlike sanitizeLink it never rewrites the URL,
+   * because relative links and "mailto:" would turn into "https://..." addresses.
+   */
+  public isPhishingHref(href: string, title: string): boolean {
+    const trimmed = href.trim();
+    const isSameSitePath = /^\/(?![\\/])\P{Cc}*$/u.test(trimmed);
+    const isOtherScheme = /^(?!https?:|hive:)[a-z][a-z\d+.-]*:/i.test(trimmed);
+    if (isSameSitePath || isOtherScheme) return false;
+    // Links to Hive frontends lead to the same posts (HiveLinkRewritePlugin), so a blog address as the text is honest
+    if (LinkSanitizer.isHiveFrontend(trimmed)) {
+      return Phishing.looksPhishy(trimmed);
+    }
+    return this.sanitizeLink(trimmed, title) === false;
+  }
+
+  private static isHiveFrontend(href: string): boolean {
+    try {
+      return HIVE_DOMAINS.includes(new URL(href).host);
+    } catch {
+      return false;
+    }
   }
 
   private static getTopLevelBaseDomainFromBaseUrl(url: URL) {

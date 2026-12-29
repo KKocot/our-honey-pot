@@ -4,6 +4,7 @@
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from "markdown-it";
 import hljs from "highlight.js/lib/common";
 import { SecurityChecker } from "./security/SecurityChecker";
+import { MarkupDepthError, exceeds_tag_depth } from "./security/TagDepth";
 import { HtmlDOMParser } from "./embedder/HtmlDOMParser";
 import { Localization, type LocalizationOptions } from "./Localization";
 import type { RendererPlugin } from "./plugins/RendererPlugin";
@@ -52,6 +53,7 @@ export class DefaultRenderer {
         cssClassForInternalLinks: this.options.cssClassForInternalLinks,
         cssClassForExternalLinks: this.options.cssClassForExternalLinks,
         noImage: this.options.doNotShowImages,
+        imageProxyFn: this.options.imageProxyFn,
         isLinkSafeFn: this.options.isLinkSafeFn,
         addExternalCssClassToMatchingLinksFn:
           this.options.addExternalCssClassToMatchingLinksFn,
@@ -127,6 +129,8 @@ export class DefaultRenderer {
     // If it's HTML, skip rendering
     // If it's Markdown, we need to render it to HTML
     text = isHtml ? text : this.renderMarkdown(text);
+    // Link checks read the text of every subtree, so their cost is nesting times length
+    if (exceeds_tag_depth(text)) throw new MarkupDepthError();
     // Add HTML tags if needed
     text = this.wrapRenderedTextWithHtmlIfNeeded(text);
     // Parse the HTML and sanitize it
@@ -320,7 +324,7 @@ export interface RendererOptions {
   assetsWidth: number;
   /** Default height for embedded assets */
   assetsHeight: number;
-  /** Function to proxy image URLs */
+  /** Function to proxy image URLs; must be idempotent, it also runs on already proxied URLs */
   imageProxyFn: (url: string) => string;
   /** Function to generate hashtag URLs */
   hashtagUrlFn: (hashtag: string) => string;

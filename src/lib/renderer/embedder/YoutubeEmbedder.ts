@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
+import { StaticConfig } from "../StaticConfig";
 import { AbstractEmbedder, type EmbedMetadata } from "./AbstractEmbedder";
 
 export class YoutubeEmbedder extends AbstractEmbedder {
@@ -59,6 +60,6 @@ export class YoutubeEmbedder extends AbstractEmbedder {
     size: { width: number; height: number },
   ): string {
     const ytUrl = `https://www.youtube.com/embed/${id}`;
-    return `<div class="videoWrapper"><iframe width="${size.width}" height="${size.height}" src="${ytUrl}" frameborder="0" allowfullscreen="allowfullscreen" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="no-referrer" loading="lazy"></iframe></div>`;
+    return `<div class="videoWrapper"><iframe width="${size.width}" height="${size.height}" src="${ytUrl}" frameborder="0" allowfullscreen="allowfullscreen" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="${StaticConfig.sanitization.youtubeReferrerPolicy}" loading="lazy"></iframe></div>`;
   }
 }

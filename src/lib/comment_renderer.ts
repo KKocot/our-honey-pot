@@ -4,11 +4,13 @@
 import MarkdownIt from "markdown-it";
 import DOMPurify from "dompurify";
 import {
+  ensure_image_proxied,
   get_hive_blog_url,
   get_hive_images_endpoint,
-  hive_image_proxy,
 } from "./config";
 import { Phishing } from "./renderer/security/Phishing";
+import { TOO_DEEP_HTML, exceeds_tag_depth } from "./renderer/security/TagDepth";
+import { stripUrlCredentials } from "./renderer/security/UrlCredentials";
 import {
   SecurityChecker,
   SecurityError,
@@ -132,64 +134,15 @@ function is_internal_link(href: string): boolean {
   }
 }
 
-function is_hive_image(src: string): boolean {
-  const images_origin = origin_of(get_hive_images_endpoint());
-  return images_origin !== null && origin_of(src) === images_origin;
-}
-
 // DOMPurify recurses per nesting level, so deep unclosed markup overflows the stack or blocks for seconds (S12)
 const MAX_BODY_LENGTH = 100_000;
-const MAX_TAG_DEPTH = 100;
-const VOID_OR_IMPLICIT_CLOSE_TAGS = new Set([
-  "area",
-  "base",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "link",
-  "meta",
-  "source",
-  "track",
-  "wbr",
-  "p",
-  "li",
-  "dt",
-  "dd",
-  "tr",
-  "td",
-  "th",
-  "thead",
-  "tbody",
-  "tfoot",
-  "option",
-]);
-const TAG_PATTERN = /<(\/?)([a-z][a-z0-9]*)/gi;
-
-function exceeds_tag_depth(html: string): boolean {
-  const open_counts = new Map<string, number>();
-  let depth = 0;
-  for (const [, closing, raw_name] of html.matchAll(TAG_PATTERN)) {
-    const name = raw_name.toLowerCase();
-    if (VOID_OR_IMPLICIT_CLOSE_TAGS.has(name)) continue;
-    const count = open_counts.get(name) ?? 0;
-    if (closing) {
-      if (count === 0) continue;
-      open_counts.set(name, count - 1);
-      depth--;
-    } else {
-      open_counts.set(name, count + 1);
-      if (++depth > MAX_TAG_DEPTH) return true;
-    }
-  }
-  return false;
-}
 
 function apply_node_rules(node: Element): void {
   if (node.tagName === "A") {
-    const href = node.getAttribute("href") || "";
+    const raw_href = node.getAttribute("href") || "";
+    const href = stripUrlCredentials(raw_href);
+    if (!href) node.removeAttribute("href");
+    else if (href !== raw_href) node.setAttribute("href", href);
 
     if (Phishing.looksPhishy(href)) {
       const span = document.createElement("span");
@@ -206,10 +159,10 @@ function apply_node_rules(node: Element): void {
   }
 
   if (node.tagName === "IMG") {
-    const src = node.getAttribute("src") || "";
-    if (!is_hive_image(src)) {
-      node.setAttribute("src", hive_image_proxy(src, 768));
-    }
+    node.setAttribute(
+      "src",
+      ensure_image_proxied(node.getAttribute("src") || "", 768),
+    );
     node.setAttribute("loading", "lazy");
   }
 
@@ -258,8 +211,7 @@ function convert_image_links(html: string): string {
     /<a\s[^>]*href="(https?:\/\/[^"]+)"[^>]*>\1<\/a>/gi,
     (_match, url: string) => {
       if (IMAGE_EXTENSION_PATTERN.test(url)) {
-        const proxied = is_hive_image(url) ? url : hive_image_proxy(url, 768);
-        return `<img src="${proxied}" alt="Embedded Image" loading="lazy" />`;
+        return `<img src="${ensure_image_proxied(url, 768)}" alt="Embedded Image" loading="lazy" />`;
       }
       return _match;
     },
@@ -278,7 +230,7 @@ export function render_comment_body(body: string): string {
   const sanitized_input = PreliminarySanitizer.preliminarySanitize(body);
   const raw_html = md.render(sanitized_input);
   if (exceeds_tag_depth(raw_html)) {
-    return "<p>(content hidden: markup nested too deeply)</p>";
+    return TOO_DEEP_HTML;
   }
   const clean_html = purify.sanitize(raw_html, {
     ALLOWED_TAGS,
