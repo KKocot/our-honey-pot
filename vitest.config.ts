@@ -16,6 +16,8 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // Vite 8 honours tsconfig's jsx "preserve", which leaves raw JSX in .tsx modules imported here.
+        oxc: { jsx: { runtime: "classic" } },
         test: {
           name: "unit",
           include: ["tests/unit/**/*.test.ts"],

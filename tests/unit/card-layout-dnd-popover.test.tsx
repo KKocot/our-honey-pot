@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// jsdom has no ResizeObserver (dnd-kit needs one at import), no Popover API and no matchMedia (Popover placement).
+// jsdom has no ResizeObserver (dnd-kit needs one at import) and no Popover API.
 vi.hoisted(() => {
   globalThis.ResizeObserver ??= class {
     observe(): void {}
@@ -30,7 +30,8 @@ vi.hoisted(() => {
       return [];
     }
   } as unknown as typeof IntersectionObserver;
-  window.matchMedia ??= (query: string) =>
+  // Overrides jsdom's own matchMedia: reduced motion skips the drop animation these tests do not wait for.
+  window.matchMedia = (query: string) =>
     ({
       matches: true,
       media: query,

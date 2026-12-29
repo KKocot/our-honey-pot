@@ -48,6 +48,7 @@
     "@hiveio/beekeeper": "1.28.7-rc0",
     "@hiveio/hb-auth": "1.28.4-rc0",
     "@hiveio/wax": "2.0.2",
+    "@hiveio/wax-api-hafbe": "1.27.12",
     "@hiveio/wax-api-jsonrpc": "1.28.4",
     "@hiveio/wax-signers-keychain": "2.0.2",
     "@hiveio/workerbee": "1.28.4-rc1",

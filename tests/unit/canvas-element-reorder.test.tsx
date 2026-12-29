@@ -22,7 +22,8 @@ vi.hoisted(() => {
   Document.prototype.elementFromPoint ??= () => null;
   Document.prototype.getAnimations ??= () => [];
   Element.prototype.getAnimations ??= () => [];
-  window.matchMedia ??= (query: string) =>
+  // Overrides jsdom's own matchMedia: reduced motion skips the drop animation these tests do not wait for.
+  window.matchMedia = (query: string) =>
     ({
       matches: true,
       media: query,

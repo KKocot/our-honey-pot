@@ -58,7 +58,37 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "bundle-sanitize-html",
+        apply: "build",
+        config: () => ({
+          ssr: {
+            // sanitize-html (CJS) require()s ESM-only htmlparser2; the Vercel function loader lacks require(esm), so bundle them
+            // plus their CJS deps, which Vercel does not trace once sanitize-html is bundled
+            // Build only: the dev/test module runner evaluates inlined files as ESM, where require is undefined.
+            noExternal: [
+              "sanitize-html",
+              "htmlparser2",
+              "domhandler",
+              "domutils",
+              "domelementtype",
+              "dom-serializer",
+              "entities",
+              "escape-string-regexp",
+              "is-plain-object",
+              "launder",
+              "dayjs",
+              "postcss",
+              "nanoid",
+              "picocolors",
+              "source-map-js",
+            ],
+          },
+        }),
+      },
+    ],
     build: {
       // Inlined hoisted scripts would not get the CSP nonce (src/middleware.ts trusts only /_astro/*.js bundles)
       assetsInlineLimit: (file_path) =>
@@ -66,27 +96,6 @@ export default defineConfig({
     },
     optimizeDeps: {
       include: ["@hiveio/beekeeper"],
-    },
-    ssr: {
-      // sanitize-html (CJS) require()s ESM-only htmlparser2; the Vercel function loader lacks require(esm), so bundle them
-      // plus their CJS deps, which Vercel does not trace once sanitize-html is bundled
-      noExternal: [
-        "sanitize-html",
-        "htmlparser2",
-        "domhandler",
-        "domutils",
-        "domelementtype",
-        "dom-serializer",
-        "entities",
-        "escape-string-regexp",
-        "is-plain-object",
-        "launder",
-        "dayjs",
-        "postcss",
-        "nanoid",
-        "picocolors",
-        "source-map-js",
-      ],
     },
   },
 

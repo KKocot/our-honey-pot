@@ -97,6 +97,9 @@ importers:
       '@hiveio/wax':
         specifier: 2.0.2
         version: 2.0.2
+      '@hiveio/wax-api-hafbe':
+        specifier: 1.27.12
+        version: 1.27.12
       '@hiveio/wax-api-jsonrpc':
         specifier: 1.28.4
         version: 1.28.4
@@ -916,6 +919,9 @@ packages:
   '@hiveio/hb-auth@1.28.4-rc0':
     resolution: {integrity: sha512-L+AMU+1DksXe1zhfEOURUJ7zPOIiiYZoe+JnZzz7mfqtfy9oV+p24mFI/d+DsCx2P3Xg45waE7iGWB1OjObgZQ==}
     engines: {node: ^20.11 || >= 21.2}
+
+  '@hiveio/wax-api-hafbe@1.27.12':
+    resolution: {integrity: sha512-3eZKkYmQ4RAMQq5Nr7Y3NxXG76ZZjJlH/DShM/MrDfN1L706mMcM54ed4af7vyw2G9xU8hZizo6itQgY4ZFWVg==}
 
   '@hiveio/wax-api-jsonrpc@1.28.4':
     resolution: {integrity: sha512-GOMSA9fQ9qVz2HK3QBi/EHbjYxBo2xelngDBuNDaQvgzPN3579j7SSFmxFj3Zd6c8UiDBT+OrGRjeL3RfCgC1w==}
@@ -4327,6 +4333,8 @@ snapshots:
     dependencies:
       '@hiveio/wax': 1.28.4-rc0
       comlink: 4.4.2
+
+  '@hiveio/wax-api-hafbe@1.27.12': {}
 
   '@hiveio/wax-api-jsonrpc@1.28.4': {}
 
