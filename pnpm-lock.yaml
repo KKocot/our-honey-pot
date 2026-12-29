@@ -65,13 +65,7 @@ importers:
       '@codemirror/lang-markdown':
         specifier: 6.5.3
         version: 6.5.3
-      '@codemirror/language':
-        specifier: 6.12.3
-        version: 6.12.3
       '@codemirror/language-data':
-        specifier: 6.5.2
-        version: 6.5.2
-      '@codemirror/legacy-modes':
         specifier: 6.5.2
         version: 6.5.2
       '@codemirror/search':

@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// jsdom has no ResizeObserver (dnd-kit needs one at import), no Popover API (PopoverHost opens one), no matchMedia (Popover placement)
+// jsdom has no ResizeObserver (dnd-kit needs one at import), no Popover API (PopoverHost opens one)
 // and no Element.scrollTo (FooterPopover scrolls to the privacy field two frames after mount).
 vi.hoisted(() => {
   globalThis.ResizeObserver ??= class {
@@ -15,13 +15,6 @@ vi.hoisted(() => {
   HTMLElement.prototype.showPopover ??= () => {};
   HTMLElement.prototype.hidePopover ??= () => {};
   Element.prototype.scrollTo ??= () => {};
-  window.matchMedia ??= (query: string) =>
-    ({
-      matches: true,
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    }) as unknown as MediaQueryList;
 });
 
 vi.mock(
