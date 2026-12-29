@@ -91,7 +91,9 @@ function resolvePageLayoutConfig(): PageLayoutConfig {
   }
   // v2: has template + sidebarLeft/sidebarRight (no containers)
   if (raw?.template && "sidebarLeft" in raw) {
-    return migratePageLayoutConfigV2ToV3(raw as any);
+    return migratePageLayoutConfigV2ToV3(
+      raw as unknown as Parameters<typeof migratePageLayoutConfigV2ToV3>[0],
+    );
   }
   return defaultConfig;
 }

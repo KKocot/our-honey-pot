@@ -400,14 +400,14 @@ describe("dev-mode signing and login", () => {
       "ohp-dev:session",
       JSON.stringify({ username: "alice", keyType: "posting", started_at: 1 }),
     );
-    let { store, DEV_MARKER } = await load_store();
+    const { store, DEV_MARKER } = await load_store();
     expect(store.restoreSession()?.loginType).toBe("dev");
     expect(store.currentUser()?.privateKey).toBe(DEV_MARKER);
 
     localStorage.removeItem("ohp-dev:enabled");
-    ({ store } = await load_store());
-    expect(store.restoreSession()).toBeNull();
-    expect(store.isAuthenticated()).toBe(false);
+    const { store: reloaded } = await load_store();
+    expect(reloaded.restoreSession()).toBeNull();
+    expect(reloaded.isAuthenticated()).toBe(false);
     expect(localStorage.getItem("ohp-dev:session")).toBeNull();
   });
 

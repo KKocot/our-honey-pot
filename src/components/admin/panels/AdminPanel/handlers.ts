@@ -338,7 +338,7 @@ export function handle_download_config() {
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
     showToast('Config downloaded successfully', 'success')
-  } catch (error) {
+  } catch {
     showToast('Failed to download config', 'error')
   }
 }

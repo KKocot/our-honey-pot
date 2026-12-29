@@ -23,3 +23,26 @@ overrides:
   "babel-plugin-jsx-dom-expressions>parse5": 8.1.1
   "@codemirror/language": 6.12.3
   "@codemirror/legacy-modes": 6.5.2
+  "eslint-plugin-solid>parse5": 8.1.1
+  synckit: 0.12.3
+  # cacheable/keyv: releases after the 2026-08-04 npm compromise failed review, pin the pre-incident set
+  "eslint@10>file-entry-cache": 11.1.5
+  "file-entry-cache@11>flat-cache": 6.1.23
+  "flat-cache@6>cacheable": 2.5.0
+  "flat-cache@6>hookified": 1.15.1
+  "cacheable>@cacheable/memory": 2.2.0
+  "cacheable>@cacheable/utils": 2.5.0
+  "cacheable>qified": 0.10.1
+  "cacheable>keyv": 5.6.0
+  "cacheable>hookified": 1.15.1
+  "@cacheable/memory>@cacheable/utils": 2.5.0
+  "@cacheable/memory>@keyv/bigmap": 1.3.1
+  "@cacheable/memory>keyv": 5.6.0
+  "@cacheable/memory>hookified": 1.15.1
+  "@cacheable/utils>keyv": 5.6.0
+  "@cacheable/utils>hashery": 1.5.1
+  "@keyv/bigmap>hashery": 1.5.1
+  "@keyv/bigmap>hookified": 1.15.1
+  "hashery>hookified": 1.15.1
+  "qified>hookified": 2.2.0
+  "keyv@5>@keyv/serialize": 1.1.1

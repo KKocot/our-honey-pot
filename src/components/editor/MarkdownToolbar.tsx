@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import { type Component } from "solid-js";
+import { type Component, type JSX } from "solid-js";
 import type { ToolbarAction } from "./editor_actions";
 import {
   bold_action,
@@ -46,7 +46,7 @@ function ToolbarButton(props: {
   active_name?: string;
   active_actions?: Set<string>;
   disabled?: boolean;
-  children: any;
+  children: JSX.Element;
 }) {
   const is_active = () =>
     props.active_name ? props.active_actions?.has(props.active_name) : false;

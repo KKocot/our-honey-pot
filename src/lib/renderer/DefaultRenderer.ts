@@ -80,7 +80,7 @@ export class DefaultRenderer {
       html: true,
       breaks: this.options.breaks,
       typographer: false,
-      quotes: "\"\"\'\'",
+      quotes: "\"\"''",
       highlight: (str: string, lang: string): string => {
         if (lang && hljs.getLanguage(lang)) {
           const result = hljs.highlight(str, {
@@ -199,11 +199,10 @@ export class DefaultRenderer {
    * 2. Text starting with <p> tag and ending with </p> tag
    */
   private isHtml(text: string): boolean {
-    let html = false;
+    let html: boolean;
     const m = text.match(/^<html>([\S\s]*)<\/html>$/);
     if (m && m.length === 2) {
       html = true;
-      text = m[1];
     } else {
       html = /^<p>[\S\s]*<\/p>/.test(text);
     }

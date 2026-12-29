@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Krzysztof Kocot
 
-import { createSignal, Show, type Component } from "solid-js";
+import { createSignal, For, Show, type Component } from "solid-js";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { currentUser, isAuthenticated } from "../auth/auth-store";
 import { broadcast_comment } from "../../lib/broadcast";
@@ -175,11 +175,13 @@ export const PostCreator: Component<PostCreatorProps> = (props) => {
         />
         <Show when={tag_list().length > 0}>
           <div class="flex flex-wrap gap-1.5 mt-2">
-            {tag_list().map((tag) => (
-              <span class="bg-bg-secondary text-text-muted text-xs px-2 py-0.5 rounded-full">
-                #{tag}
-              </span>
-            ))}
+            <For each={tag_list()}>
+              {(tag) => (
+                <span class="bg-bg-secondary text-text-muted text-xs px-2 py-0.5 rounded-full">
+                  #{tag}
+                </span>
+              )}
+            </For>
           </div>
         </Show>
       </div>

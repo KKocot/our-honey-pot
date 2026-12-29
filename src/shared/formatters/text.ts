@@ -11,7 +11,7 @@
  * Used for quick summary extraction
  */
 export function stripMarkdownSimple(text: string): string {
-  return text.replace(/[#*`>\[\]()!]/g, '')
+  return text.replace(/[#*`>[\]()!]/g, '')
 }
 
 /**

@@ -424,7 +424,9 @@ export function login(user: AuthUser) {
     try {
       sessionStorage.setItem(WIF_SESSION_KEY, user.privateKey);
       sessionStorage.setItem(WIF_OWNER_KEY, user.username);
-    } catch {}
+    } catch {
+      // sessionStorage may be disabled
+    }
   } else {
     clear_wif_key();
   }

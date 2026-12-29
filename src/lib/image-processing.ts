@@ -95,7 +95,10 @@ export function detect_image_format(header: Uint8Array): DetectedFormat {
     );
     if (HEIF_BRANDS.has(brand)) return "heic";
   }
-  const text = new TextDecoder().decode(header).replace(/^﻿/, "").trimStart();
+  const text = new TextDecoder()
+    .decode(header)
+    .replace(/^\uFEFF/, "")
+    .trimStart();
   if (text.startsWith("<svg") || text.startsWith("<?xml")) return "svg";
   return "unknown";
 }
