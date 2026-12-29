@@ -116,8 +116,8 @@ importers:
         specifier: 5.108.9
         version: 5.108.9(solid-js@1.9.21)
       '@xmldom/xmldom':
-        specifier: ^0.8.11
-        version: 0.8.12
+        specifier: 0.8.15
+        version: 0.8.15
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@25.5.2)(@vercel/functions@4.0.1)(esbuild@0.27.7)(jiti@2.7.0)(yaml@2.9.1)
@@ -131,8 +131,8 @@ importers:
         specifier: 1.94.0
         version: 1.94.0(solid-js@1.9.21)
       markdown-it:
-        specifier: 15.1.0
-        version: 15.1.0
+        specifier: 15.2.2
+        version: 15.2.2
       sanitize-html:
         specifier: 2.19.0
         version: 2.19.0
@@ -1814,8 +1814,8 @@ packages:
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
 
-  '@xmldom/xmldom@0.8.12':
-    resolution: {integrity: sha512-9k/gHF6n/pAi/9tqr3m3aqkuiNosYTurLLUtc7xQ9sxB/wm7WPygCv8GYa6mS0fLJEHhqMC1ATYhz++U/lRHqg==}
+  '@xmldom/xmldom@0.8.15':
+    resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
 
   abbrev@3.0.1:
@@ -2497,8 +2497,8 @@ packages:
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
 
-  markdown-it@15.1.0:
-    resolution: {integrity: sha512-E6taz2PK9J4gjjLUWLEbUO3l6wnlxUMY4rD221N9SQgusthhVyumVewMFdH+qSnIvD6y4Gq5pcEpIhUCeVnsCQ==}
+  markdown-it@15.2.2:
+    resolution: {integrity: sha512-pGN/uzpFJntXypDJ9SCeQaeDqppePXLyoXEjLWG1d0M5HEkMWCXyAG41SDoWZN80alIzb7HnbURo4ixRWiV32A==}
     hasBin: true
 
   mdast-util-to-hast@13.2.1:
@@ -5134,7 +5134,7 @@ snapshots:
 
   '@vscode/l10n@0.0.18': {}
 
-  '@xmldom/xmldom@0.8.12': {}
+  '@xmldom/xmldom@0.8.15': {}
 
   abbrev@3.0.1: {}
 
@@ -5826,7 +5826,7 @@ snapshots:
       '@babel/types': 7.29.20
       source-map-js: 1.2.1
 
-  markdown-it@15.1.0:
+  markdown-it@15.2.2:
     dependencies:
       argparse: 3.0.5
       entities: 8.1.0
