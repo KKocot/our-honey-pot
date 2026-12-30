@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@mapbox/node-pre-gyp>tar': 8.0.2
+  '@mapbox/node-pre-gyp>tar': 8.1.10
   '@vercel/functions': 4.0.1
   '@vercel/oidc': 6.0.1
   '@vercel/cli-exec': 2.0.0
@@ -3305,8 +3305,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.0.2:
-    resolution: {integrity: sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==}
+  tar@8.1.10:
+    resolution: {integrity: sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==}
     engines: {node: '>=22'}
 
   tiny-inflate@1.0.3:
@@ -5071,7 +5071,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.7.4
-      tar: 8.0.2
+      tar: 8.1.10
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -7079,7 +7079,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.0.2: {}
+  tar@8.1.10: {}
 
   tiny-inflate@1.0.3: {}
 
